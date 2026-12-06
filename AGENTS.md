@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`nandordudas/result-php` is a typed `Result<T, E>` library for PHP 8.5, the counterpart of [result-ts](https://github.com/nandordudas/result-ts). The library is `src/`: `Result.php` (the interface), `Ok.php`, `Err.php`, `UnwrapError.php` and `functions.php`. Everything else is tests, examples, tooling or docs. The public API is listed in `docs/reference/api.md` and the design rules are in `docs/guide/`.
+`nandordudas/result-php` is a typed `Result<T, E>` library for PHP 8.5, the counterpart of [result-ts](https://github.com/nandordudas/result-ts). The library is `src/`: `Result.php` (the interface), `Ok.php`, `Err.php`, `functions.php`, and `Exception/` (everything the library throws, behind the `ResultException` marker interface). Everything else is tests, examples, tooling or docs. The public API is listed in `docs/reference/api.md` and the design rules are in `docs/guide/`.
 
 ## Done means
 
@@ -23,11 +23,13 @@ Run `composer fmt` before checking.
 
 ## Library invariants
 
-- **Expected failure → `Err`, defect → `throw`.** `try_catch()` catches `\Exception` only. `gen()`, `all()` and the methods catch nothing. `UnwrapError` extends `\Error` so `try_catch()` never swallows it. Keep it that way.
-- **`Ok` and `Err` implement `Result` with identical signatures.** That's what lets a method be called on an unnarrowed `Result`. Change the interface and both classes together, with the same generic docblocks. The interface is sealed (`@phpstan-sealed Ok|Err`, `@psalm-inheritors Ok|Err`). Don't add an implementation.
+- **Expected failure → `Err`, defect → `throw`.** `try_catch()` catches `\Exception` only. `gen()`, `all()` and the methods catch nothing. Defects the library throws (`UnwrapError`, `GeneratorError`) extend `\Error` so `try_catch()` never swallows them. Only untrusted-input failures (`Exception\InvalidArgumentException`) are `\Exception`s. Keep it that way, and make every new throwable implement `Exception\ResultException`.
+- **`Ok` and `Err` implement every `Result` method and narrow its return type** where the variant knows more: `never` for a method that can only throw, `static` (with `#[NoDiscard]` kept) for one that returns itself, and `Ok<U>` / `Err<F>` for one that builds the same variant. That's what lets a method be called on an unnarrowed `Result` while a narrowed one keeps its precise type (`tests/Types/ResultTypes.php` checks both). Change the interface and both classes together. The interface is sealed (`@phpstan-sealed Ok|Err`, `@psalm-inheritors Ok|Err`). Don't add an implementation.
 - **Immutable**: `final readonly` classes. A method that passes a result through returns `$this`, not a copy (the tests check `assertSame`).
 - **`#[\NoDiscard]`** on every method or function whose only effect is its return value. Discarding one on purpose needs `(void)`.
 - **Helpers are namespaced snake_case functions** (Mago's naming rule; `try` is reserved, hence `try_catch`). They're autoloaded through `autoload.files`.
+- **Callbacks whose return value is ignored** (`inspect`, `inspectErr`) are typed `callable(T): mixed`, not `void`: PHPStan rejects a value-returning arrow function where `callable(): void` is declared.
+- **Template defaults** (`@template E = never`) keep inference total where an argument can't show a parameter (`from_array()` with an Ok-only shape). Both analyzers support them.
 - **No runtime dependencies.** `require` holds only `php`.
 
 ## Toolchain gotchas
@@ -39,9 +41,12 @@ Run `composer fmt` before checking.
 - **Coverage attribution**: tests use `#[CoversClass]` / `#[CoversFunction]`. A test that exercises `Ok` or `Err` must list it, or its lines don't count.
 - `vendor/`, `build/`, `composer.lock` (a library doesn't commit it), `.phpunit.cache/` and `infection.log` are not committed.
 
-## Docs (`docs/`)
+## Docs site (`docs/`, VitePress → GitHub Pages)
 
-Plain Markdown, rendered on GitHub. Code in the docs mirrors the runnable files in `examples/`, which `tests/ExamplesTest.php` executes and compares with the expected output. When you change an example, update the README and the guide pages that quote it.
+- A separate Node project: `docs/package.json` and `docs/pnpm-lock.yaml` (`cd docs && pnpm install && pnpm dev`). Nothing Node-related lives at the repository root, and `docs/` is `export-ignore`d from the Composer archive.
+- Code on the site is imported from `examples/*.php` with `<<< @/../examples/file.php#region` (`// #region name` … `// #endregion name` markers). `tests/ExamplesTest.php` runs every example and compares its output, so the docs can't drift. After editing an example, check its regions and the README, which quotes the examples literally.
+- In frontmatter (home page hero and features), write generics as `&lt;T, E&gt;`, or VitePress drops them as HTML.
+- `.github/workflows/docs.yml` builds on pushes to `main` that touch `docs/` or `examples/` and deploys to https://nandordudas.github.io/result-php/. `pnpm build` fails on dead links.
 
 ## Commits and releases
 

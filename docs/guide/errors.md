@@ -32,16 +32,16 @@ An error class doesn't have to extend `Exception`. Nothing throws it, so a plain
 
 Combine them with a union: `Result<Receipt, AccountNotFound|InsufficientFunds>`.
 
-## Handling one kind: `catchTag`
+## Handling one kind: `catch`
 
-`catchTag` takes a class name or an enum case. Any other error passes through unchanged:
+`catch` works like a `catch` clause. It takes a class name or an enum case, and any other error passes through unchanged:
 
 ```php
 $config = parse_config($text)
-    ->catchTag(ConfigError::MissingPort, static fn(): Result => ok(new Config(3000)));
+    ->catch(ConfigError::MissingPort, static fn(): Result => ok(new Config(3000)));
 
 $user = find_user($id)
-    ->catchTag(NotFound::class, static fn(NotFound $e): Result => ok(User::guest()));
+    ->catch(NotFound::class, static fn(NotFound $e): Result => ok(User::guest()));
 ```
 
 Enum cases are compared with `===`, and classes with `instanceof`, so a subclass matches as well.
@@ -49,6 +49,12 @@ Enum cases are compared with `===`, and classes with `instanceof`, so a subclass
 Unlike result-ts, the static type does **not** drop the handled case. PHPStan cannot subtract one type from a union generically, so `E` stays `E|F`. Use `match` when exhaustiveness matters.
 
 ## Handling all of them: native `match`
+
+From [`examples/transfer.php`](https://github.com/nandordudas/result-php/blob/main/examples/transfer.php):
+
+<<< @/../examples/transfer.php#handle
+
+The same pattern in general form:
 
 ```php
 $message = $result->match(

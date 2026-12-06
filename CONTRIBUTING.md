@@ -22,6 +22,12 @@ composer mutation   # Infection, 100% MSI
 | [PHPUnit](https://phpunit.de) 13 | runtime tests, examples, functor and monad laws (seeded; `RESULT_LAWS_SEED` replays a run) |
 | [Infection](https://infection.github.io) | mutation testing |
 
+## Docs site
+
+```sh
+cd docs && pnpm install && pnpm dev   # VitePress; code blocks are imported from examples/
+```
+
 ## Releases
 
 - `ci.yml`: `composer check` on Ubuntu and Windows, plus mutation testing, for every push to `main` and every pull request.
