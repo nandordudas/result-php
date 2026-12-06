@@ -12,6 +12,8 @@
   "devDependencies": {
     "@fontsource-variable/figtree": "^5.3.0",
     "@fontsource/maple-mono": "^5.3.0",
+    "@shikijs/magic-move": "^4.6.0",
+    "shiki": "^4.6.0",
     "vitepress": "2.0.0-alpha.21"
   }
 }

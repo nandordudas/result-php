@@ -36,6 +36,12 @@ features:
 
 <div class="home-section">
 
+## From throw to Result
+
+The same function three ways. Step through it: the failure moves from an unchecked `throw` into the return type.
+
+<MagicMove />
+
 ## The whole idea in one picture
 
 Throwing code goes through `try_catch()`, your own functions return `ok()` / `err()`, and every value ends up handled, or crosses a JSON / queue boundary as an array.
