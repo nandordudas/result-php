@@ -6,8 +6,9 @@ namespace NandorDudas\Result;
 
 use Exception;
 use Generator;
-use InvalidArgumentException;
-use LogicException;
+use NandorDudas\Result\Exception\GeneratorError;
+use NandorDudas\Result\Exception\InvalidArgumentException;
+use NandorDudas\Result\Exception\UnwrapError;
 use NoDiscard;
 
 /**
@@ -76,6 +77,8 @@ function try_catch(callable $f, ?callable $onThrow = null): Result
  * On early exit the generator is destroyed before `gen()` returns, so its `finally` blocks run
  * first (a `yield` inside such a `finally` makes PHP throw). Exceptions are not caught.
  *
+ * @throws GeneratorError if the body yields anything but `yield from $result->bind()`.
+ *
  * @template T
  * @template E
  * @template F
@@ -94,7 +97,7 @@ function gen(callable $body): Result
 
     $yielded = $generator->current();
     if (!$yielded instanceof Err) {
-        throw new LogicException('Result\gen(): yield only through yield from $result->bind()');
+        throw new GeneratorError('gen(): yield only through yield from $result->bind()');
     }
 
     // Destroy the generator now: its finally blocks run before gen() returns.
@@ -124,7 +127,7 @@ function all(iterable $results): Result
             return $result;
         }
 
-        $values[$key] = $result->unwrap();
+        $values[$key] = $result->value;
     }
 
     return new Ok($values);
@@ -169,12 +172,12 @@ function assert_err(Result $result, string $message = 'Expected Err, got Ok'): v
 }
 
 /**
- * Shape check for untrusted input (`json_decode($json, true)`, a queue message):
+ * Shape check for untrusted input (`json_decode($json, associative: true)`, a queue message):
  * `['ok' => true, 'value' => …]` or `['ok' => false, 'error' => …]`. The payload is not checked.
  *
  * @phpstan-assert-if-true array{ok: true, value: mixed}|array{ok: false, error: mixed} $value
  */
-function is_result_json(mixed $value): bool
+function is_result_array(mixed $value): bool
 {
     if (!is_array($value) || !array_key_exists('ok', $value) || !is_bool($value['ok'])) {
         return false;
@@ -184,26 +187,26 @@ function is_result_json(mixed $value): bool
 }
 
 /**
- * Rebuild a `Result` from its plain form. The shape is validated (`InvalidArgumentException`
- * if malformed); the payload types are the caller's claim, so validate them if untrusted.
+ * Rebuild a `Result` from `toArray()` / decoded JSON. The shape is validated; the payload types
+ * are the caller's claim, so validate them if the data is untrusted.
  *
- * @template T
- * @template E
+ * @template T = never
+ * @template E = never
  *
- * @param array{ok: true, value: T}|array{ok: false, error: E} $json
+ * @param array{ok: true, value: T}|array{ok: false, error: E} $array
  *
  * @return Result<T, E>
  *
- * @throws InvalidArgumentException
+ * @throws InvalidArgumentException if the shape is wrong.
  */
 #[NoDiscard]
-function from_json(array $json): Result
+function from_array(array $array): Result
 {
-    if (!is_result_json($json)) {
+    if (!is_result_array($array)) {
         throw new InvalidArgumentException(
-            "from_json(): expected ['ok' => true, 'value' => …] or ['ok' => false, 'error' => …]",
+            "from_array(): expected ['ok' => true, 'value' => …] or ['ok' => false, 'error' => …]",
         );
     }
 
-    return $json['ok'] ? new Ok($json['value']) : new Err($json['error']);
+    return $array['ok'] ? new Ok($array['value']) : new Err($array['error']);
 }

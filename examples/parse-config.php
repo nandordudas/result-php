@@ -17,6 +17,7 @@ use function NandorDudas\Result\try_catch;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+// #region parse
 enum ConfigError
 {
     case InvalidJson;
@@ -48,13 +49,18 @@ function parse_config(string $text): Result
             : err(ConfigError::PortOutOfRange));
 }
 
+// #endregion parse
+
+// #region handle
 foreach (['{"port": 8080}', '{oops', '{}', '{"port": 70000}'] as $text) {
     echo
         parse_config($text)
-            ->catchTag(ConfigError::MissingPort, static fn(): Result => ok(new Config(3000)))
+            ->catch(ConfigError::MissingPort, static fn(): Result => ok(new Config(3000)))
             ->match(
                 ok: static fn(Config $config): string => "listening on {$config->port}",
                 err: static fn(ConfigError $error): string => "invalid config: {$error->name}",
             ),
         PHP_EOL;
 }
+
+// #endregion handle

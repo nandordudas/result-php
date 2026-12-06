@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace NandorDudas\Result\Tests;
 
-use NandorDudas\Result\UnwrapError;
+use NandorDudas\Result\Exception\UnwrapError;
 use PHPUnit\Framework\AssertionFailedError;
 
 /**

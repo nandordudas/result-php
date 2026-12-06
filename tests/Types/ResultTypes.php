@@ -18,7 +18,7 @@ use NandorDudas\Result\Tests\Fixtures\NotFound;
 use function NandorDudas\Result\all;
 use function NandorDudas\Result\assert_ok;
 use function NandorDudas\Result\err;
-use function NandorDudas\Result\from_json;
+use function NandorDudas\Result\from_array;
 use function NandorDudas\Result\gen;
 use function NandorDudas\Result\ok;
 use function NandorDudas\Result\try_catch;
@@ -121,7 +121,7 @@ function catching_tags(): void
 {
     $config = parse_config('{}');
 
-    $recovered = $config->catchTag(ConfigError::BadPort, static function (ConfigError $e): Result {
+    $recovered = $config->catch(ConfigError::BadPort, static function (ConfigError $e): Result {
         assertType('NandorDudas\Result\Tests\Fixtures\ConfigError::BadPort', $e);
 
         return ok(new Config(3000));
@@ -131,7 +131,7 @@ function catching_tags(): void
         $recovered,
     );
 
-    $found = find_user_id('')->catchTag(NotFound::class, static function (NotFound $e): Result {
+    $found = find_user_id('')->catch(NotFound::class, static function (NotFound $e): Result {
         assertType('NandorDudas\Result\Tests\Fixtures\NotFound', $e);
 
         return ok(0);
@@ -172,5 +172,30 @@ function interop(array $json): void
         static fn(): int => 1,
         static fn(Exception $e): string => $e->getMessage(),
     ));
-    assertType('NandorDudas\Result\Result<int, string>', from_json($json));
+    assertType('NandorDudas\Result\Result<int, string>', from_array($json));
+}
+
+function narrowed_variants(): void
+{
+    // Ok and Err narrow the interface's return types, so a known variant keeps its type.
+    assertType('NandorDudas\Result\Ok<decimal-int-string>', ok(1)->map(static fn(int $n): string => (string) $n));
+    assertType('NandorDudas\Result\Ok<int>', ok(1)->mapErr(static fn(mixed $e): string => 'x'));
+    assertType('NandorDudas\Result\Ok<int>', ok(1)->orElse(static fn(mixed $e): Result => ok(2)));
+    assertType('NandorDudas\Result\Err<string>', err('e')->map(static fn(mixed $v): int => 1));
+    assertType('NandorDudas\Result\Err<int<0, max>>', err('e')->mapErr(static fn(string $e): int => strlen($e)));
+    assertType('NandorDudas\Result\Err<string>', err('e')->andThen(static fn(mixed $v): Result => ok(1)));
+    assertType('int', ok(1)->unwrap());
+    assertType('int', ok(1)->unwrapOr('fallback'));
+    assertType("'fallback'", err('e')->unwrapOr('fallback'));
+    assertType('string', err('e')->unwrapErr());
+
+    // A side-effect callback's return value is ignored, so one that returns a value is accepted.
+    assertType('NandorDudas\Result\Ok<int>', ok(1)->inspect(static fn(int $n): int => $n));
+}
+
+function arrays(): void
+{
+    $array = ok(1)->toArray();
+    assertType('array{ok: true, value: int}', $array);
+    assertType('NandorDudas\Result\Result<int, never>', from_array($array));
 }

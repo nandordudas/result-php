@@ -6,18 +6,21 @@ namespace NandorDudas\Result;
 
 use Generator;
 use JsonSerializable;
+use NandorDudas\Result\Exception\UnwrapError;
 use NoDiscard;
 use Override;
 use UnitEnum;
 
 /**
- * A value that is either a success (`Ok<T>`) or an expected failure (`Err<E>`).
+ * Either a success (`Ok<T>`) or an expected failure (`Err<E>`).
  *
- * - Expected failures (validation, not found, network) → return an `Err`.
- * - Defects (bugs, broken invariants) → keep throwing. Nothing here catches them.
+ * - Expected failures (invalid input, not found, insufficient funds) → return an `Err`.
+ * - Defects (bugs, broken invariants) → keep throwing. Nothing in this library catches them.
  *
- * `Ok` and `Err` are the only implementations and are immutable: a method that passes a
- * result through unchanged returns the same instance.
+ * `Ok` and `Err` are the only implementations. Both are immutable, and a method that passes a
+ * result through unchanged returns the same instance. They narrow the return types declared
+ * here (`never` where a method can only throw, `static` where it returns itself), so a narrowed
+ * variant keeps its precise type.
  *
  * @template-covariant T
  * @template-covariant E
@@ -27,10 +30,16 @@ use UnitEnum;
  */
 interface Result extends JsonSerializable
 {
-    /** @phpstan-assert-if-true Ok<T> $this */
+    /**
+     * @phpstan-assert-if-true Ok<T> $this
+     * @phpstan-assert-if-false Err<E> $this
+     */
     public function isOk(): bool;
 
-    /** @phpstan-assert-if-true Err<E> $this */
+    /**
+     * @phpstan-assert-if-true Err<E> $this
+     * @phpstan-assert-if-false Ok<T> $this
+     */
     public function isErr(): bool;
 
     /**
@@ -43,7 +52,7 @@ interface Result extends JsonSerializable
      * @return Result<U, E>
      */
     #[NoDiscard]
-    public function map(callable $f): Result;
+    public function map(callable $f): self;
 
     /**
      * Transform the error; an `Ok` passes through.
@@ -55,7 +64,7 @@ interface Result extends JsonSerializable
      * @return Result<T, F>
      */
     #[NoDiscard]
-    public function mapErr(callable $f): Result;
+    public function mapErr(callable $f): self;
 
     /**
      * Chain a step that can fail too; an `Err` skips it.
@@ -68,7 +77,7 @@ interface Result extends JsonSerializable
      * @return Result<U, E|F>
      */
     #[NoDiscard]
-    public function andThen(callable $f): Result;
+    public function andThen(callable $f): self;
 
     /**
      * Recover from an `Err` with another step; an `Ok` passes through.
@@ -81,30 +90,29 @@ interface Result extends JsonSerializable
      * @return Result<T|U, F>
      */
     #[NoDiscard]
-    public function orElse(callable $f): Result;
+    public function orElse(callable $f): self;
 
     /**
-     * Recover one kind of error: an instance of a class (`NotFound::class`) or one enum case
-     * (`ConfigError::BadPort`). Any other error passes through.
+     * Recover from one kind of error, like a `catch` clause: an instance of a class
+     * (`NotFound::class`) or one enum case (`ConfigError::BadPort`). Any other error passes through.
      *
      * @template C of object
      * @template U
      * @template F
      *
-     * @param class-string<C>|(C&UnitEnum) $tag
+     * @param class-string<C>|(C&UnitEnum) $type
      * @param callable(C): Result<U, F> $f
      *
      * @return Result<T|U, E|F>
      */
     #[NoDiscard]
-    public function catchTag(string|UnitEnum $tag, callable $f): Result;
+    public function catch(string|UnitEnum $type, callable $f): self;
 
     /**
-     * Side effect on the value (logging, metrics); returns the same instance.
+     * Side effect on the value (logging, metrics); returns the same instance. The callback's
+     * return value is ignored, so any callable fits (`fn ($user) => $audit->record($user)`).
      *
      * @param callable(T): mixed $f
-     *
-     * @return $this
      */
     public function inspect(callable $f): static;
 
@@ -112,13 +120,11 @@ interface Result extends JsonSerializable
      * Side effect on the error; returns the same instance.
      *
      * @param callable(E): mixed $f
-     *
-     * @return $this
      */
     public function inspectErr(callable $f): static;
 
     /**
-     * Handle both outcomes: `$result->match(ok: fn ($v) => …, err: fn ($e) => …)`.
+     * Handle both outcomes: `$result->match(ok: fn ($value) => …, err: fn ($error) => …)`.
      *
      * @template A
      * @template B
@@ -158,15 +164,19 @@ interface Result extends JsonSerializable
     public function unwrapErr(): mixed;
 
     /**
+     * The value, or `$default`.
+     *
      * @template U
      *
-     * @param U $fallback
+     * @param U $default
      *
      * @return T|U
      */
-    public function unwrapOr(mixed $fallback): mixed;
+    public function unwrapOr(mixed $default): mixed;
 
     /**
+     * The value, or `$f($error)`.
+     *
      * @template U
      *
      * @param callable(E): U $f
@@ -184,7 +194,14 @@ interface Result extends JsonSerializable
     public function bind(): Generator;
 
     /**
-     * Plain form for `json_encode()`, queues and caches; rebuild it with `from_json()`.
+     * Plain form for queues, caches and `json_encode()`; rebuild it with `from_array()`.
+     *
+     * @return array{ok: true, value: T}|array{ok: false, error: E}
+     */
+    public function toArray(): array;
+
+    /**
+     * Same as `toArray()`.
      *
      * @return array{ok: true, value: T}|array{ok: false, error: E}
      */
