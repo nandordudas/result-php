@@ -72,7 +72,7 @@ All of it is microseconds. Choose Result for the checked failure types. Performa
 | `$r instanceof Ok`               | 1.01 µs  |
 | `$r->isOk()`                     | 1.84 µs  |
 
-`instanceof` skips a method call, so it's ~1.8× faster, and PHPStan and Mago narrow on it too.
+`instanceof` skips a method call, so it's ~1.8× faster. But PHPStan narrows `instanceof Ok` to `Ok<mixed>`: the `T` is lost, and `->value` is `mixed`. `isOk()` / `isErr()` narrow to `Ok<T>` / `Err<E>`. Use `instanceof` only in a hot loop that doesn't read the value, as here.
 
 | Collect 1 000 `Ok`s                 | per call |
 | ----------------------------------- | -------- |

@@ -9,11 +9,23 @@ The library is written for both analyzers and checked with both: PHPStan at `lev
 | `Result<T, E>` generics, covariant | ✓ | ✓ |
 | `isOk()` / `isErr()` narrowing to `Ok<T>` / `Err<E>` | ✓ | ✓ |
 | `assert_ok($r)` / `assert_err($r)` narrowing | ✓ | ✓ |
+| `$r instanceof Ok` / `$r instanceof Err` narrowing | loses `T` / `E` (`mixed`) | `Ok` ✓; `Err`'s `->error` typed as `T` (wrong) |
 | `map` / `andThen` / `orElse` / `match` inference | ✓ | ✓ |
 | `catch` with an enum case or `class-string` | ✓ | ✓ |
 | `gen()` closure inferred from the body | ✓ | needs a `@return Generator<…>` docblock |
 | Discarded result (`#[\NoDiscard]`) | error (cannot be ignored) | `unused-method-call` |
 | Sealed interface (`@phpstan-sealed Ok\|Err`) | ✓ | ✓ (`@psalm-inheritors`) |
+
+Narrow with `isOk()` / `isErr()`, not `instanceof`. The methods carry `@phpstan-assert-if-true Ok<T> $this`, so both analyzers keep the value and error types after an early return:
+
+```php
+$user = find_user($id);
+if ($user->isErr()) {
+    return $user;           // Err<NotFound>
+}
+
+echo $user->value->name;    // Ok<User>: typed
+```
 
 ## Recommended settings
 
