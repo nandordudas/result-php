@@ -33,8 +33,9 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
-          # Mago's Composer plugin unpacks its binary with ZipArchive (missing on Windows by default).
-          extensions: zip
+          # Mago's Composer plugin unpacks its binary with ZipArchive (missing on Windows by default);
+          # examples/pdo-transaction.php needs SQLite.
+          extensions: zip, pdo_sqlite
           coverage: pcov
           tools: composer:v2
 

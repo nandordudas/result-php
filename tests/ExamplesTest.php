@@ -39,6 +39,55 @@ final class ExamplesTest extends TestCase
             balance 50 < 500
 
             TXT];
+        yield 'signup' => ['signup.php', <<<'TXT'
+            201 {"id":1}
+            409 {"error":"email already registered"}
+            422 {"errors":[{"field":"email","reason":"must be an email address"},{"field":"password","reason":"must be at least 12 characters"},{"field":"age","reason":"must be an integer ≥ 18"}]}
+            503 {"error":"try again later"}
+
+            TXT];
+        yield 'http-client' => ['http-client.php', <<<'TXT'
+            user 1
+              GET https://api.test/users/1 → 503
+              retry in 100 ms
+              GET https://api.test/users/1 → timed out
+              retry in 200 ms
+              GET https://api.test/users/1 → 200
+              ok: Ada
+            user 2
+              GET https://api.test/users/2 → 404
+              failed: HTTP 404
+            user 3
+              GET https://api.test/users/3 → 200
+              failed: invalid JSON (Syntax error)
+            user 4
+              GET https://api.test/users/4 → 200
+              failed: $.id must be int
+
+            TXT];
+        yield 'files' => ['files.php', <<<'TXT'
+            write a.txt: 5 bytes
+            copy a → b: 5 bytes
+            copy a → b: already exists: b.txt
+            read b.txt: "hello"
+            read c.txt: not found: c.txt
+            write into missing dir: I/O failed: d.txt
+            files left: a.txt, b.txt
+
+            TXT];
+        yield 'pdo-transaction' => ['pdo-transaction.php', <<<'TXT'
+            sent 30 → alice 70, bob 50
+            no account carol → alice 70, bob 50
+            bob can't send 500 → alice 70, bob 50
+
+            TXT];
+        yield 'queue' => ['queue.php', <<<'TXT'
+            thumbnail 400×300
+            failed: unsupported_format
+            failed: too_large
+            malformed reply: not a thumbnail
+
+            TXT];
     }
 
     #[DataProvider('examples')]
