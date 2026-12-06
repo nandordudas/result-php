@@ -12,6 +12,14 @@ Typed `Result<T, E>` for PHP 8.5. The PHP counterpart of [result-ts](https://git
 
 Errors appear in signatures (`@return Result<Config, ConfigError>`), so PHPStan and Mago make callers handle them. With generators, the code reads like straight-line PHP.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/result-flow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/result-flow-light.svg">
+  <img alt="How a value becomes a handled Result: throwing code goes through try_catch() and your own functions return ok() or err(); both produce Result&lt;T, E&gt;, which flows through combinators or gen() (running finally blocks on early exit) to handling with match, catch and unwrapOr, or crosses a JSON / queue boundary as an array." src="./docs/result-flow-light.svg" width="574">
+</picture>
+
+Expected failures travel as typed `Err` values; defects keep throwing. Diagram source: [`docs/diagrams/result-flow.architecture.json`](./docs/diagrams/result-flow.architecture.json) (made with [archify](https://github.com/tt-a1i/archify)).
+
 - `Result` is a sealed interface with two `final readonly` implementations, `Ok` and `Err`. Methods work on a `Result` without narrowing, and `isOk()` / `isErr()` narrow it for the analyzers.
 - `gen()` provides do-notation: `$x = yield from $result->bind();` returns the value, or exits early with the `Err` like Rust's `?`. On early exit the generator is destroyed first, so its `finally` blocks run.
 - Typed errors use what PHP already has: an enum case (`ConfigError::BadPort`) or an error class (`NotFound`). `catch()` handles one of them like a `catch` clause; native `match` handles the rest.

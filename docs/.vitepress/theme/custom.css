@@ -38,3 +38,22 @@ pre {
   --vp-c-brand-2: #8b5cf6;
   --vp-c-brand-3: #7c3aed;
 }
+
+.home-section {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 3rem 24px 0;
+}
+
+.home-section h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+/* The overview diagram reads best near its natural width. */
+.home-section .archify {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}

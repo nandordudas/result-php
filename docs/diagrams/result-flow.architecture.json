@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How a value becomes a handled Result",
+    "subtitle": "result-php: expected failures as values, defects keep throwing",
+    "output": ".archify/architecture-result-flow-20261206-224313/result-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/nandordudas/result-php.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "fa8f09c39067bba8de549c57f46319c937d984cf"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Your code"
+        },
+        "backend": {
+          "label": "result-php API"
+        },
+        "database": {
+          "label": "Cleanup"
+        },
+        "messagebus": {
+          "label": "Serialization boundary"
+        },
+        "external": {
+          "label": "Third-party code"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "throwing",
+      "type": "external",
+      "label": "Throwing code",
+      "sublabel": "PDO, SDKs, JSON_THROW_ON_ERROR",
+      "sources": [
+        {
+          "path": "examples/http-client.php",
+          "line": 43,
+          "end_line": 51
+        }
+      ]
+    },
+    {
+      "id": "interop",
+      "type": "backend",
+      "label": "try_catch()",
+      "sublabel": "Exception → Err(mapper)",
+      "explanation": "Catches \\Exception only; an \\Error always propagates. The mapper turns the exception into a typed error and can rethrow anything unexpected.",
+      "sources": [
+        {
+          "path": "src/functions.php",
+          "line": 59,
+          "end_line": 70
+        }
+      ]
+    },
+    {
+      "id": "domain",
+      "type": "frontend",
+      "label": "Your function",
+      "sublabel": "return ok($v) / err(Enum::Case)",
+      "explanation": "Domain code returns ok() or err() directly. The error is an enum case or a small readonly class, never a stack trace.",
+      "sources": [
+        {
+          "path": "src/functions.php",
+          "line": 23,
+          "end_line": 24
+        },
+        {
+          "path": "src/functions.php",
+          "line": 38,
+          "end_line": 39
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "type": "backend",
+      "label": "Result<T, E>",
+      "sublabel": "final readonly Ok | Err",
+      "tag": "sealed interface",
+      "emphasis": true,
+      "sources": [
+        {
+          "path": "src/Result.php",
+          "line": 31,
+          "end_line": 31
+        },
+        {
+          "path": "src/Ok.php",
+          "line": 20,
+          "end_line": 20
+        },
+        {
+          "path": "src/Err.php",
+          "line": 23,
+          "end_line": 23
+        }
+      ]
+    },
+    {
+      "id": "compose",
+      "type": "backend",
+      "label": "Combinators",
+      "sublabel": "map · andThen · all()",
+      "sources": [
+        {
+          "path": "src/Result.php",
+          "line": 55,
+          "end_line": 80
+        },
+        {
+          "path": "src/functions.php",
+          "line": 121,
+          "end_line": 122
+        }
+      ]
+    },
+    {
+      "id": "gen",
+      "type": "backend",
+      "label": "gen()",
+      "sublabel": "yield from $r->bind()",
+      "explanation": "Unwraps each Ok; on the first Err it destroys the generator, so finally blocks run before gen() returns that Err. Exceptions from the body are not caught.",
+      "sources": [
+        {
+          "path": "src/functions.php",
+          "line": 90,
+          "end_line": 107
+        }
+      ]
+    },
+    {
+      "id": "resources",
+      "type": "database",
+      "label": "Cleanup",
+      "sublabel": "try / finally",
+      "explanation": "finally blocks in a gen() body run on every exit; in_transaction() rolls back the same way.",
+      "sources": [
+        {
+          "path": "examples/transfer.php",
+          "line": 69,
+          "end_line": 80
+        },
+        {
+          "path": "examples/pdo-transaction.php",
+          "line": 36,
+          "end_line": 53
+        }
+      ]
+    },
+    {
+      "id": "handle",
+      "type": "frontend",
+      "label": "Handle",
+      "sublabel": "match · catch · unwrapOr",
+      "explanation": "match() handles both outcomes; catch() recovers one enum case or class and removes it from the error type.",
+      "sources": [
+        {
+          "path": "src/Result.php",
+          "line": 137,
+          "end_line": 137
+        },
+        {
+          "path": "src/Result.php",
+          "line": 109,
+          "end_line": 109
+        },
+        {
+          "path": "src/Result.php",
+          "line": 175,
+          "end_line": 175
+        }
+      ]
+    },
+    {
+      "id": "wire",
+      "type": "messagebus",
+      "label": "JSON / queue boundary",
+      "sublabel": "jsonSerialize → is_result_array → from_array",
+      "sources": [
+        {
+          "path": "src/Result.php",
+          "line": 209,
+          "end_line": 209
+        },
+        {
+          "path": "src/functions.php",
+          "line": 180,
+          "end_line": 212
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "throws",
+      "from": "throwing",
+      "to": "interop",
+      "label": "throw"
+    },
+    {
+      "id": "wrapped",
+      "from": "interop",
+      "to": "result",
+      "label": "err(mapper($e))",
+      "variant": "emphasis"
+    },
+    {
+      "id": "returns",
+      "from": "domain",
+      "to": "result",
+      "label": "ok / err",
+      "variant": "emphasis"
+    },
+    {
+      "id": "chain",
+      "from": "result",
+      "to": "compose",
+      "label": "chain"
+    },
+    {
+      "id": "yield",
+      "from": "result",
+      "to": "gen",
+      "label": "bind()"
+    },
+    {
+      "id": "cleanup",
+      "from": "gen",
+      "to": "resources",
+      "label": "finally on exit",
+      "variant": "dashed"
+    },
+    {
+      "id": "composed",
+      "from": "compose",
+      "to": "handle",
+      "label": "Result"
+    },
+    {
+      "id": "generated",
+      "from": "gen",
+      "to": "handle",
+      "label": "Result"
+    },
+    {
+      "id": "serialize",
+      "from": "result",
+      "to": "wire",
+      "label": "array form",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Expected failure → Err",
+      "items": [
+        "Enum cases or small readonly classes",
+        "Visible in the signature: Result<User, NotFound>"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Defect → throw",
+      "items": [
+        "gen(), all() and the methods catch nothing",
+        "unwrap() / expect() throw UnwrapError, an \\Error"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Runtime",
+      "items": [
+        "PHP 8.5, no dependencies",
+        "Checked by PHPStan max and Mago"
+      ]
+    }
+  ]
+}

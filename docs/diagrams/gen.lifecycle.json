@@ -1,0 +1,210 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "gen(): how one call runs",
+    "subtitle": "src/functions.php: gen() runs the body to its first yield, then returns",
+    "output": ".archify/lifecycle-gen-20261206-224313/gen.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/nandordudas/result-php.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "fa8f09c39067bba8de549c57f46319c937d984cf"
+    }
+  },
+  "mainPath": [
+    "running",
+    "yielding",
+    "completed"
+  ],
+  "states": [
+    {
+      "id": "running",
+      "type": "start",
+      "label": "Body running",
+      "sublabel": "your generator",
+      "explanation": "gen() calls the closure and valid() runs it up to its first yield.",
+      "sources": [
+        {
+          "path": "src/functions.php",
+          "line": 91,
+          "end_line": 94
+        }
+      ]
+    },
+    {
+      "id": "yielding",
+      "type": "decision",
+      "label": "yield from $r->bind()",
+      "sublabel": "Ok or Err?",
+      "explanation": "Ok::bind() yields nothing and returns the value, so `yield from` evaluates to it without suspending. Err::bind() yields the Err itself.",
+      "sources": [
+        {
+          "path": "src/Ok.php",
+          "line": 178,
+          "end_line": 183
+        },
+        {
+          "path": "src/Err.php",
+          "line": 199,
+          "end_line": 204
+        }
+      ]
+    },
+    {
+      "id": "completed",
+      "type": "success",
+      "label": "Body returned",
+      "sublabel": "getReturn() is the Result",
+      "sources": [
+        {
+          "path": "src/functions.php",
+          "line": 94,
+          "end_line": 95
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "type": "active",
+      "label": "Closing",
+      "sublabel": "unset(): finally blocks run",
+      "explanation": "gen() drops the only reference to the generator, so PHP destroys it and runs its finally blocks before gen() returns.",
+      "sources": [
+        {
+          "path": "src/functions.php",
+          "line": 103,
+          "end_line": 104
+        }
+      ]
+    },
+    {
+      "id": "returned-err",
+      "type": "failure",
+      "label": "Err returned",
+      "sublabel": "the first Err",
+      "sources": [
+        {
+          "path": "src/functions.php",
+          "line": 106,
+          "end_line": 106
+        }
+      ]
+    },
+    {
+      "id": "interrupted",
+      "type": "failure",
+      "label": "Error thrown",
+      "sublabel": "yield inside finally",
+      "explanation": "PHP throws when a force-closed generator yields from a finally block. Don't yield while cleaning up.",
+      "sources": [
+        {
+          "path": "docs/guide/generators.md",
+          "line": 34,
+          "end_line": 34
+        }
+      ]
+    },
+    {
+      "id": "misuse",
+      "type": "failure",
+      "label": "GeneratorError",
+      "sublabel": "a plain yield, not bind()",
+      "explanation": "Anything other than an Err reaching gen() is a bug, so it throws an \\Error that try_catch() never swallows.",
+      "sources": [
+        {
+          "path": "src/functions.php",
+          "line": 98,
+          "end_line": 101
+        }
+      ]
+    },
+    {
+      "id": "defect",
+      "type": "failure",
+      "label": "Exception propagates",
+      "sublabel": "defects are not caught",
+      "sources": [
+        {
+          "path": "src/functions.php",
+          "line": 74,
+          "end_line": 80
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-yield",
+      "from": "running",
+      "to": "yielding",
+      "label": "yield from"
+    },
+    {
+      "id": "t-ok",
+      "from": "yielding",
+      "to": "running",
+      "label": "Ok: value"
+    },
+    {
+      "id": "t-done",
+      "from": "yielding",
+      "to": "completed",
+      "label": "return ok(…)",
+      "note": "after the last step"
+    },
+    {
+      "id": "t-err",
+      "from": "yielding",
+      "to": "closing",
+      "label": "Err",
+      "variant": "security"
+    },
+    {
+      "id": "t-closed",
+      "from": "closing",
+      "to": "returned-err",
+      "label": "cleanup done"
+    },
+    {
+      "id": "t-interrupt",
+      "from": "closing",
+      "to": "interrupted",
+      "label": "yields again",
+      "variant": "dashed"
+    },
+    {
+      "id": "t-misuse",
+      "from": "running",
+      "to": "misuse",
+      "label": "plain yield",
+      "variant": "dashed"
+    },
+    {
+      "id": "t-throw",
+      "from": "running",
+      "to": "defect",
+      "label": "throw",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Ok path",
+      "items": [
+        "bind() on an Ok never suspends",
+        "The value flows straight back into the body"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Err path",
+      "items": [
+        "gen() stops at the first Err",
+        "finally blocks finish before gen() returns it"
+      ]
+    }
+  ]
+}

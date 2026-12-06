@@ -24,6 +24,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/guide/getting-started', activeMatch: '/guide/' },
+      { text: 'Recipes', link: '/recipes/forms', activeMatch: '/recipes/' },
       { text: 'API', link: '/reference/api', activeMatch: '/reference/' },
       { text: 'Packagist', link: packagist },
       { text: 'result-ts', link: 'https://nandordudas.github.io/result-ts/' },
@@ -40,6 +41,18 @@ export default defineConfig({
             { text: 'Interop', link: '/guide/interop' },
             { text: 'Static analysis', link: '/guide/static-analysis' },
             { text: 'Coming from result-ts', link: '/guide/from-result-ts' },
+          ],
+        },
+      ],
+      '/recipes/': [
+        {
+          text: 'Recipes',
+          items: [
+            { text: 'Form validation & controllers', link: '/recipes/forms' },
+            { text: 'HTTP client', link: '/recipes/http' },
+            { text: 'File management', link: '/recipes/files' },
+            { text: 'Database transaction', link: '/recipes/transaction' },
+            { text: 'Queues and worker processes', link: '/recipes/queue' },
           ],
         },
       ],

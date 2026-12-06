@@ -1,0 +1,304 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "HTTP client: every failure is an Err",
+    "subtitle": "examples/http-client.php: get_user() = get_json() + decode_user(), wrapped by with_retry()",
+    "output": ".archify/workflow-http-20261206-224313/http.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/nandordudas/result-php.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "fa8f09c39067bba8de549c57f46319c937d984cf"
+    }
+  },
+  "lanes": [
+    {
+      "id": "caller",
+      "label": "Caller"
+    },
+    {
+      "id": "client",
+      "label": "get_json / decode_user"
+    },
+    {
+      "id": "errors",
+      "label": "Error classes",
+      "variant": "exception"
+    },
+    {
+      "id": "retry",
+      "label": "with_retry"
+    }
+  ],
+  "mainPath": [
+    "call",
+    "fetch",
+    "status",
+    "body",
+    "decode",
+    "done"
+  ],
+  "nodes": [
+    {
+      "id": "call",
+      "lane": "caller",
+      "col": 0,
+      "type": "external",
+      "label": "get_user($id)",
+      "sublabel": "via with_retry()",
+      "sources": [
+        {
+          "path": "examples/http-client.php",
+          "line": 233,
+          "end_line": 241
+        }
+      ]
+    },
+    {
+      "id": "fetch",
+      "lane": "client",
+      "col": 1,
+      "type": "backend",
+      "label": "Transport::get",
+      "sublabel": "inside try_catch()",
+      "sources": [
+        {
+          "path": "examples/http-client.php",
+          "line": 90,
+          "end_line": 100
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "lane": "client",
+      "col": 2,
+      "type": "backend",
+      "label": "2xx?",
+      "sublabel": "else HttpStatus",
+      "sources": [
+        {
+          "path": "examples/http-client.php",
+          "line": 102,
+          "end_line": 105
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "lane": "client",
+      "col": 3,
+      "type": "backend",
+      "label": "json_decode",
+      "sublabel": "json_last_error(), no throw",
+      "sources": [
+        {
+          "path": "examples/http-client.php",
+          "line": 107,
+          "end_line": 111
+        }
+      ]
+    },
+    {
+      "id": "decode",
+      "lane": "client",
+      "col": 4,
+      "type": "backend",
+      "label": "decode_user",
+      "sublabel": "one check per field",
+      "sources": [
+        {
+          "path": "examples/http-client.php",
+          "line": 136,
+          "end_line": 144
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "lane": "caller",
+      "col": 5,
+      "type": "frontend",
+      "label": "Ok(User)",
+      "sublabel": "or the last Err",
+      "sources": [
+        {
+          "path": "examples/http-client.php",
+          "line": 149,
+          "end_line": 152
+        }
+      ]
+    },
+    {
+      "id": "network",
+      "lane": "errors",
+      "col": 1,
+      "type": "security",
+      "label": "NetworkError / Timeout",
+      "sublabel": "TransportFailed mapped",
+      "sources": [
+        {
+          "path": "examples/http-client.php",
+          "line": 91,
+          "end_line": 96
+        }
+      ]
+    },
+    {
+      "id": "httpstatus",
+      "lane": "errors",
+      "col": 2,
+      "type": "security",
+      "label": "HttpStatus",
+      "sublabel": "status code",
+      "sources": [
+        {
+          "path": "examples/http-client.php",
+          "line": 102,
+          "end_line": 105
+        }
+      ]
+    },
+    {
+      "id": "retry",
+      "lane": "retry",
+      "col": 1,
+      "type": "backend",
+      "label": "is_transient?",
+      "sublabel": "backoff, then retry",
+      "sources": [
+        {
+          "path": "examples/http-client.php",
+          "line": 169,
+          "end_line": 191
+        }
+      ]
+    },
+    {
+      "id": "invalid",
+      "lane": "errors",
+      "col": 4,
+      "type": "security",
+      "label": "InvalidJson / DecodeError",
+      "sublabel": "final, no retry",
+      "sources": [
+        {
+          "path": "examples/http-client.php",
+          "line": 111,
+          "end_line": 111
+        },
+        {
+          "path": "examples/http-client.php",
+          "line": 138,
+          "end_line": 141
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-call",
+      "from": "call",
+      "to": "fetch",
+      "label": "GET",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-fetch",
+      "from": "fetch",
+      "to": "status"
+    },
+    {
+      "id": "e-status",
+      "from": "status",
+      "to": "body",
+      "label": "2xx"
+    },
+    {
+      "id": "e-body",
+      "from": "body",
+      "to": "decode"
+    },
+    {
+      "id": "e-decode",
+      "from": "decode",
+      "to": "done",
+      "label": "Ok",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-net",
+      "from": "fetch",
+      "to": "network",
+      "label": "throws",
+      "role": "error"
+    },
+    {
+      "id": "e-http",
+      "from": "status",
+      "to": "httpstatus",
+      "label": "non-2xx",
+      "role": "error"
+    },
+    {
+      "id": "e-invalid",
+      "from": "body",
+      "to": "invalid",
+      "label": "decode fails",
+      "role": "error"
+    },
+    {
+      "id": "e-final",
+      "from": "invalid",
+      "to": "done",
+      "label": "Err",
+      "role": "error"
+    },
+    {
+      "id": "e-retry-net",
+      "from": "network",
+      "to": "retry",
+      "label": "Network / Timeout"
+    },
+    {
+      "id": "e-retry-http",
+      "from": "httpstatus",
+      "to": "retry",
+      "label": "5xx / 429"
+    },
+    {
+      "id": "e-again",
+      "from": "retry",
+      "to": "fetch",
+      "label": "attempt again",
+      "role": "return"
+    },
+    {
+      "id": "e-giveup",
+      "from": "retry",
+      "to": "done",
+      "label": "give up: last Err",
+      "role": "error"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Typed failures",
+      "items": [
+        "Five error classes are the whole contract",
+        "No exception escapes get_user()"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Retry policy",
+      "items": [
+        "Only network, timeout, 5xx and 429 retry",
+        "Backoff doubles; the last Result is returned"
+      ]
+    }
+  ]
+}

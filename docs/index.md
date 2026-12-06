@@ -33,3 +33,19 @@ features:
   - title: Checked to the end
     details: PHPStan level max and Mago, compile-time type tests, 100% coverage, 100% mutation score, property-tested functor and monad laws.
 ---
+
+<div class="home-section">
+
+## The whole idea in one picture
+
+Throwing code goes through `try_catch()`, your own functions return `ok()` / `err()`, and every value ends up handled, or crosses a JSON / queue boundary as an array.
+
+<ArchifyDiagram name="result-flow" title="How a value becomes a handled Result" :height="760" />
+
+## Thirty seconds of code
+
+<<< @/../examples/parse-config.php#parse
+
+<<< @/../examples/parse-config.php#handle
+
+</div>

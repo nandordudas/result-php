@@ -8,6 +8,8 @@ The full file runs in CI: [`examples/transfer.php`](https://github.com/nandordud
 
 ## How it works
 
+<ArchifyDiagram name="gen" title="gen(): how one call runs" :height="560" />
+
 - `$result->bind()` is a tiny generator. On an `Ok` it yields nothing and returns the value, so `yield from` evaluates to it. On an `Err` it yields the `Err` itself.
 - `gen()` runs the body. If the body finishes, its returned `Result` is the answer. If it yields an `Err`, `gen()` stops there and returns that `Err`.
 - The error type is the union of every `bind()`'s error plus the returned result's error.

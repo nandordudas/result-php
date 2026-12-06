@@ -1,0 +1,323 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "PDO transaction: Ok commits, Err rolls back",
+    "subtitle": "examples/pdo-transaction.php: in_transaction() commits only an Ok; finally rolls back everything else",
+    "output": ".archify/sequence-transaction-20261206-224313/transaction.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/nandordudas/result-php.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "fa8f09c39067bba8de549c57f46319c937d984cf"
+    },
+    "legend": {
+      "entries": {
+        "emphasis": {
+          "label": "main call"
+        },
+        "security": {
+          "label": "rollback"
+        },
+        "return": {
+          "label": "return value"
+        },
+        "default": {
+          "label": "call"
+        }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "caller",
+      "type": "external",
+      "label": "Caller",
+      "sublabel": "transfer(...)->match()",
+      "sources": [
+        {
+          "path": "examples/pdo-transaction.php",
+          "line": 143,
+          "end_line": 157
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "type": "backend",
+      "label": "transfer()",
+      "sublabel": "in_transaction(gen(…))",
+      "sources": [
+        {
+          "path": "examples/pdo-transaction.php",
+          "line": 102,
+          "end_line": 121
+        }
+      ]
+    },
+    {
+      "id": "intx",
+      "type": "backend",
+      "label": "in_transaction()",
+      "sublabel": "commit on Ok only",
+      "explanation": "Begins a transaction, runs the work, commits only an Ok. A finally block rolls back on an Err and on an exception, so a defect never leaves a transaction open.",
+      "sources": [
+        {
+          "path": "examples/pdo-transaction.php",
+          "line": 36,
+          "end_line": 53
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "type": "backend",
+      "label": "gen() body",
+      "sublabel": "stops at the first Err",
+      "explanation": "Each yield from $result->bind() unwraps an Ok or ends the body with that Err.",
+      "sources": [
+        {
+          "path": "examples/pdo-transaction.php",
+          "line": 104,
+          "end_line": 120
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "PDO",
+      "sublabel": "SQLite in memory",
+      "sources": [
+        {
+          "path": "examples/pdo-transaction.php",
+          "line": 123,
+          "end_line": 126
+        },
+        {
+          "path": "examples/pdo-transaction.php",
+          "line": 76,
+          "end_line": 88
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 140,
+      "to": 488,
+      "label": "Enough funds: commit"
+    },
+    {
+      "from": 508,
+      "to": 828,
+      "label": "Insufficient funds: roll back"
+    }
+  ],
+  "messages": [
+    {
+      "id": "call-ok",
+      "from": "caller",
+      "to": "transfer",
+      "label": "transfer(alice, bob, 30)",
+      "variant": "emphasis",
+      "y": 160
+    },
+    {
+      "id": "intx-ok",
+      "from": "transfer",
+      "to": "intx",
+      "label": "in_transaction($db, fn)",
+      "y": 188
+    },
+    {
+      "id": "begin-ok",
+      "from": "intx",
+      "to": "db",
+      "label": "beginTransaction()",
+      "y": 216
+    },
+    {
+      "id": "work-ok",
+      "from": "intx",
+      "to": "body",
+      "label": "$work(): gen(…)",
+      "y": 244
+    },
+    {
+      "id": "exists-ok",
+      "from": "body",
+      "to": "db",
+      "label": "account_exists() ×2",
+      "note": "yield from …->bind() unwraps each Ok",
+      "y": 272
+    },
+    {
+      "id": "update-ok",
+      "from": "body",
+      "to": "db",
+      "label": "credit, then debit WHERE balance >= ?",
+      "note": "the debit matches 1 row",
+      "y": 328
+    },
+    {
+      "id": "body-ok",
+      "from": "body",
+      "to": "intx",
+      "label": "Ok('sent 30')",
+      "variant": "return",
+      "y": 384
+    },
+    {
+      "id": "commit",
+      "from": "intx",
+      "to": "db",
+      "label": "commit()",
+      "variant": "emphasis",
+      "y": 412
+    },
+    {
+      "id": "intx-ret-ok",
+      "from": "intx",
+      "to": "transfer",
+      "label": "Ok('sent 30')",
+      "variant": "return",
+      "y": 440
+    },
+    {
+      "id": "done-ok",
+      "from": "transfer",
+      "to": "caller",
+      "label": "Ok('sent 30')",
+      "variant": "return",
+      "y": 468
+    },
+    {
+      "id": "call-err",
+      "from": "caller",
+      "to": "transfer",
+      "label": "transfer(bob, alice, 500)",
+      "variant": "emphasis",
+      "y": 528
+    },
+    {
+      "id": "intx-err",
+      "from": "transfer",
+      "to": "intx",
+      "label": "in_transaction($db, fn)",
+      "y": 556
+    },
+    {
+      "id": "begin-err",
+      "from": "intx",
+      "to": "db",
+      "label": "beginTransaction()",
+      "y": 584
+    },
+    {
+      "id": "work-err",
+      "from": "intx",
+      "to": "body",
+      "label": "$work(): gen(…)",
+      "y": 612
+    },
+    {
+      "id": "update-err",
+      "from": "body",
+      "to": "db",
+      "label": "credit, then debit WHERE balance >= ?",
+      "note": "the debit matches 0 rows",
+      "y": 640
+    },
+    {
+      "id": "body-err",
+      "from": "body",
+      "to": "intx",
+      "label": "Err(InsufficientFunds)",
+      "variant": "return",
+      "y": 696
+    },
+    {
+      "id": "rollback",
+      "from": "intx",
+      "to": "db",
+      "label": "rollBack() in finally",
+      "variant": "security",
+      "note": "not committed: the credit is undone",
+      "y": 724
+    },
+    {
+      "id": "intx-ret-err",
+      "from": "intx",
+      "to": "transfer",
+      "label": "Err(InsufficientFunds)",
+      "variant": "return",
+      "y": 780
+    },
+    {
+      "id": "done-err",
+      "from": "transfer",
+      "to": "caller",
+      "label": "Err(InsufficientFunds)",
+      "variant": "return",
+      "y": 808
+    }
+  ],
+  "activations": [
+    {
+      "participant": "transfer",
+      "from": 160,
+      "to": 468,
+      "type": "backend"
+    },
+    {
+      "participant": "intx",
+      "from": 188,
+      "to": 440,
+      "type": "backend"
+    },
+    {
+      "participant": "body",
+      "from": 244,
+      "to": 384,
+      "type": "backend"
+    },
+    {
+      "participant": "transfer",
+      "from": 528,
+      "to": 808,
+      "type": "backend"
+    },
+    {
+      "participant": "intx",
+      "from": 556,
+      "to": 780,
+      "type": "backend"
+    },
+    {
+      "participant": "body",
+      "from": 612,
+      "to": 696,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "One exit rule",
+      "items": [
+        "commit() runs only for an Ok",
+        "Any Err ends the gen() body early"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Rollback is automatic",
+      "items": [
+        "finally rolls back unless committed",
+        "An exception rolls back and keeps propagating"
+      ]
+    }
+  ]
+}

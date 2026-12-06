@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Results across a worker process",
+    "subtitle": "examples/queue.php: JSON on the wire, shape and payload checked on receipt",
+    "output": ".archify/sequence-queue-20261206-224313/queue.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/nandordudas/result-php.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "fa8f09c39067bba8de549c57f46319c937d984cf"
+    },
+    "legend": {
+      "entries": {
+        "emphasis": {
+          "label": "job"
+        },
+        "security": {
+          "label": "untrusted input"
+        },
+        "return": {
+          "label": "reply / Result"
+        },
+        "default": {
+          "label": "call"
+        }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "consumer",
+      "type": "external",
+      "label": "Consumer",
+      "sublabel": "main script",
+      "sources": [
+        {
+          "path": "examples/queue.php",
+          "line": 115,
+          "end_line": 149
+        }
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Worker process",
+      "sublabel": "work(): resize($job)",
+      "explanation": "The same file started with --worker. It reads one JSON job per line and writes one JSON Result per line.",
+      "sources": [
+        {
+          "path": "examples/queue.php",
+          "line": 36,
+          "end_line": 56
+        }
+      ]
+    },
+    {
+      "id": "reader",
+      "type": "backend",
+      "label": "read_reply()",
+      "sublabel": "shape, then payload",
+      "explanation": "is_result_array() checks the shape, from_array() rebuilds the Result, and ResizeError::tryFrom() and thumbnail() validate the payload.",
+      "sources": [
+        {
+          "path": "examples/queue.php",
+          "line": 78,
+          "end_line": 104
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 140,
+      "to": 348,
+      "label": "Job in, Result out"
+    },
+    {
+      "from": 368,
+      "to": 604,
+      "label": "Errors and untrusted replies"
+    }
+  ],
+  "messages": [
+    {
+      "id": "spawn",
+      "from": "consumer",
+      "to": "worker",
+      "label": "proc_open(… --worker)",
+      "y": 160
+    },
+    {
+      "id": "job",
+      "from": "consumer",
+      "to": "worker",
+      "label": "one JSON job per line",
+      "variant": "emphasis",
+      "y": 188
+    },
+    {
+      "id": "reply-ok",
+      "from": "worker",
+      "to": "consumer",
+      "label": "json_encode(resize($job))",
+      "variant": "return",
+      "note": "{\"ok\":true,\"value\":{…}}",
+      "y": 216
+    },
+    {
+      "id": "read-ok",
+      "from": "consumer",
+      "to": "reader",
+      "label": "read_reply($line)",
+      "y": 272
+    },
+    {
+      "id": "thumb",
+      "from": "reader",
+      "to": "consumer",
+      "label": "Ok(Thumbnail)",
+      "variant": "return",
+      "note": "is_result_array → from_array → thumbnail()",
+      "y": 300
+    },
+    {
+      "id": "reply-err",
+      "from": "worker",
+      "to": "consumer",
+      "label": "{\"ok\":false,\"error\":\"too_large\"}",
+      "variant": "return",
+      "note": "a backed enum crosses JSON as its value",
+      "y": 388
+    },
+    {
+      "id": "read-err",
+      "from": "consumer",
+      "to": "reader",
+      "label": "read_reply($line)",
+      "y": 444
+    },
+    {
+      "id": "tooLarge",
+      "from": "reader",
+      "to": "consumer",
+      "label": "Err(ResizeError::TooLarge)",
+      "variant": "return",
+      "note": "tryFrom() validates the error",
+      "y": 472
+    },
+    {
+      "id": "read-bad",
+      "from": "consumer",
+      "to": "reader",
+      "label": "read_reply(corrupted)",
+      "variant": "security",
+      "y": 528
+    },
+    {
+      "id": "malformed",
+      "from": "reader",
+      "to": "consumer",
+      "label": "Err(MalformedReply)",
+      "variant": "return",
+      "note": "the payload fails thumbnail()",
+      "y": 556
+    }
+  ],
+  "activations": [
+    {
+      "participant": "worker",
+      "from": 188,
+      "to": 216,
+      "type": "backend"
+    },
+    {
+      "participant": "reader",
+      "from": 272,
+      "to": 300,
+      "type": "backend"
+    },
+    {
+      "participant": "reader",
+      "from": 444,
+      "to": 472,
+      "type": "backend"
+    },
+    {
+      "participant": "reader",
+      "from": 528,
+      "to": 556,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "On the wire",
+      "items": [
+        "Result is JsonSerializable",
+        "Errors are backed enums, so they survive JSON"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "On receipt",
+      "items": [
+        "Shape: is_result_array()",
+        "Payload: tryFrom() and your own checks"
+      ]
+    }
+  ]
+}
