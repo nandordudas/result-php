@@ -56,6 +56,7 @@ function debit(int $balance, int $amount): Result
     return $amount <= $balance ? ok($balance - $amount) : err(new InsufficientFunds($balance, $amount));
 }
 
+// #region transfer
 /**
  * @return Result<string, AccountNotFound|InsufficientFunds>
  */
@@ -81,6 +82,9 @@ function transfer(Bank $bank, string $from, string $to, int $amount): Result
     );
 }
 
+// #endregion transfer
+
+// #region handle
 $bank = new Bank();
 foreach ([
     ['alice', 'bob',   30],
@@ -97,3 +101,5 @@ foreach ([
         ),
         PHP_EOL;
 }
+
+// #endregion handle

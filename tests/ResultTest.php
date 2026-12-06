@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace NandorDudas\Result\Tests;
 
 use NandorDudas\Result\Err;
+use NandorDudas\Result\Exception\ResultException;
+use NandorDudas\Result\Exception\UnwrapError;
 use NandorDudas\Result\Ok;
 use NandorDudas\Result\Result;
 use NandorDudas\Result\Tests\Fixtures\ConfigError;
 use NandorDudas\Result\Tests\Fixtures\NotFound;
 use NandorDudas\Result\Tests\Fixtures\Timeout;
-use NandorDudas\Result\UnwrapError;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -68,37 +69,35 @@ final class ResultTest extends TestCase
         static::assertSame($ok, $ok->orElse(static fn(): never => static::fail('orElse ran on Ok')));
     }
 
-    public function testCatchTagRecoversAnEnumCase(): void
+    public function testCatchRecoversAnEnumCase(): void
     {
         $recovered = err(
             ConfigError::BadPort,
-        )->catchTag(ConfigError::BadPort, static fn(ConfigError $e): Ok => ok($e->name));
+        )->catch(ConfigError::BadPort, static fn(ConfigError $e): Ok => ok($e->name));
         static::assertEquals(ok('BadPort'), $recovered);
 
         $other = err(ConfigError::InvalidJson);
-        static::assertSame($other, $other->catchTag(ConfigError::BadPort, static fn(): never => static::fail(
+        static::assertSame($other, $other->catch(ConfigError::BadPort, static fn(): never => static::fail(
             'wrong case',
         )));
     }
 
-    public function testCatchTagRecoversAnErrorClass(): void
+    public function testCatchRecoversAnErrorClass(): void
     {
         $notFound = new NotFound('user 7');
-        $recovered = err($notFound)->catchTag(NotFound::class, static fn(NotFound $e): Ok => ok($e->getMessage()));
+        $recovered = err($notFound)->catch(NotFound::class, static fn(NotFound $e): Ok => ok($e->getMessage()));
         static::assertEquals(ok('user 7'), $recovered);
 
         $timeout = err(new Timeout());
-        static::assertSame($timeout, $timeout->catchTag(NotFound::class, static fn(): never => static::fail(
+        static::assertSame($timeout, $timeout->catch(NotFound::class, static fn(): never => static::fail(
             'wrong class',
         )));
 
         $scalar = err('not an object');
-        static::assertSame($scalar, $scalar->catchTag(NotFound::class, static fn(): never => static::fail('scalar')));
+        static::assertSame($scalar, $scalar->catch(NotFound::class, static fn(): never => static::fail('scalar')));
 
         $ok = ok(1);
-        static::assertSame($ok, $ok->catchTag(NotFound::class, static fn(): never => static::fail(
-            'catchTag ran on Ok',
-        )));
+        static::assertSame($ok, $ok->catch(NotFound::class, static fn(): never => static::fail('catch ran on Ok')));
     }
 
     public function testInspectRunsASideEffectAndReturnsTheSameInstance(): void
@@ -171,6 +170,20 @@ final class ResultTest extends TestCase
         $e = Thrown::unwrapError(static fn(): never => ok(5)->unwrapErr());
         static::assertSame('Called unwrapErr() on Ok', $e->getMessage());
         static::assertSame(5, $e->cause);
+    }
+
+    public function testUnwrapErrorIsADefectOfThisLibrary(): void
+    {
+        $e = Thrown::unwrapError(static fn(): mixed => Typed::result(err('e'))->unwrap());
+
+        static::assertInstanceOf(\Error::class, $e);
+        static::assertInstanceOf(ResultException::class, $e);
+    }
+
+    public function testToArray(): void
+    {
+        static::assertSame(['ok' => true, 'value' => 1], ok(1)->toArray());
+        static::assertSame(['ok' => false, 'error' => 'e'], err('e')->toArray());
     }
 
     public function testJsonSerialize(): void

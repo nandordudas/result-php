@@ -6,11 +6,12 @@ namespace NandorDudas\Result\Tests;
 
 use ArrayIterator;
 use Generator;
-use InvalidArgumentException;
 use NandorDudas\Result\Err;
+use NandorDudas\Result\Exception\InvalidArgumentException;
+use NandorDudas\Result\Exception\ResultException;
+use NandorDudas\Result\Exception\UnwrapError;
 use NandorDudas\Result\Ok;
 use NandorDudas\Result\Result;
-use NandorDudas\Result\UnwrapError;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -19,17 +20,18 @@ use function NandorDudas\Result\all;
 use function NandorDudas\Result\assert_err;
 use function NandorDudas\Result\assert_ok;
 use function NandorDudas\Result\err;
-use function NandorDudas\Result\from_json;
-use function NandorDudas\Result\is_result_json;
+use function NandorDudas\Result\from_array;
+use function NandorDudas\Result\is_result_array;
 use function NandorDudas\Result\ok;
+use function NandorDudas\Result\try_catch;
 
 #[CoversFunction('NandorDudas\Result\ok')]
 #[CoversFunction('NandorDudas\Result\err')]
 #[CoversFunction('NandorDudas\Result\all')]
 #[CoversFunction('NandorDudas\Result\assert_ok')]
 #[CoversFunction('NandorDudas\Result\assert_err')]
-#[CoversFunction('NandorDudas\Result\is_result_json')]
-#[CoversFunction('NandorDudas\Result\from_json')]
+#[CoversFunction('NandorDudas\Result\is_result_array')]
+#[CoversFunction('NandorDudas\Result\from_array')]
 final class FunctionsTest extends TestCase
 {
     public function testConstructors(): void
@@ -96,7 +98,7 @@ final class FunctionsTest extends TestCase
     /**
      * @return iterable<string, array{mixed, bool}>
      */
-    public static function jsonShapes(): iterable
+    public static function arrayShapes(): iterable
     {
         yield 'ok' => [['ok' => true, 'value' => 1], true];
         yield 'ok with null value' => [['ok' => true, 'value' => null], true];
@@ -108,13 +110,13 @@ final class FunctionsTest extends TestCase
         yield 'not an array' => ['{"ok":true}', false];
     }
 
-    #[DataProvider('jsonShapes')]
-    public function testIsResultJson(mixed $value, bool $expected): void
+    #[DataProvider('arrayShapes')]
+    public function testIsResultArray(mixed $value, bool $expected): void
     {
-        static::assertSame($expected, is_result_json($value));
+        static::assertSame($expected, is_result_array($value));
     }
 
-    public function testFromJsonRoundTrip(): void
+    public function testFromArrayRoundTripsThroughJson(): void
     {
         foreach ([ok(['port' => 8080]), err('InvalidJson'), ok(null)] as $result) {
             // @mago-expect analysis:mixed-assignment
@@ -123,17 +125,36 @@ final class FunctionsTest extends TestCase
                 associative: true,
                 flags: JSON_THROW_ON_ERROR,
             );
-            static::assertTrue(is_result_json($json));
-            static::assertEquals($result, from_json($json));
+            static::assertTrue(is_result_array($json));
+            static::assertEquals($result, from_array($json));
         }
     }
 
-    public function testFromJsonRejectsAMalformedShape(): void
+    public function testFromArrayRoundTripsThroughToArray(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        foreach ([ok(['port' => 8080]), err('InvalidJson')] as $result) {
+            static::assertEquals($result, from_array($result->toArray()));
+        }
+    }
 
-        /** @phpstan-ignore argument.type, argument.templateType, argument.templateType (untrusted data that lied about its shape) */
-        (void) from_json(['ok' => true]); // @mago-expect analysis:possibly-invalid-argument
+    public function testFromArrayRejectsAMalformedShapeWithAnException(): void
+    {
+        $e = try_catch(static fn(): Result => from_array(self::untrusted()))->unwrapErr();
+
+        static::assertInstanceOf(InvalidArgumentException::class, $e);
+        static::assertInstanceOf(\InvalidArgumentException::class, $e);
+        static::assertInstanceOf(ResultException::class, $e);
+    }
+
+    /**
+     * Untrusted data that lies about its shape: the type says Ok, the array has no value.
+     *
+     * @return array{ok: true, value: int}
+     */
+    private static function untrusted(): array
+    {
+        /** @var array{ok: true, value: int} */
+        return json_decode('{"ok": true}', associative: true, flags: JSON_THROW_ON_ERROR);
     }
 
     /**

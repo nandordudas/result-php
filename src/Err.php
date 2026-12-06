@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace NandorDudas\Result;
 
 use Generator;
-use LogicException;
+use NandorDudas\Result\Exception\GeneratorError;
+use NandorDudas\Result\Exception\UnwrapError;
 use NoDiscard;
 use Override;
 use UnitEnum;
 
 /**
- * Expected failure: holds the error. Create one with `err($error)`.
+ * Expected failure: holds the error. Create one with `err($error)` or `new Err($error)`.
+ *
+ * The error is usually an enum case or a small readonly class; it does not have to be a `Throwable`.
  *
  * @template-covariant E
  *
@@ -26,12 +29,18 @@ final readonly class Err implements Result
         public mixed $error,
     ) {}
 
+    /**
+     * @return false
+     */
     #[Override]
     public function isOk(): bool
     {
         return false;
     }
 
+    /**
+     * @return true
+     */
     #[Override]
     public function isErr(): bool
     {
@@ -40,25 +49,40 @@ final readonly class Err implements Result
 
     #[Override]
     #[NoDiscard]
-    public function map(callable $f): Result
+    public function map(callable $f): static
     {
         return $this;
     }
 
+    /**
+     * @template F
+     *
+     * @param callable(E): F $f
+     *
+     * @return Err<F>
+     */
     #[Override]
     #[NoDiscard]
-    public function mapErr(callable $f): Result
+    public function mapErr(callable $f): self
     {
         return new self($f($this->error));
     }
 
     #[Override]
     #[NoDiscard]
-    public function andThen(callable $f): Result
+    public function andThen(callable $f): static
     {
         return $this;
     }
 
+    /**
+     * @template U
+     * @template F
+     *
+     * @param callable(E): Result<U, F> $f
+     *
+     * @return Result<U, F>
+     */
     #[Override]
     #[NoDiscard]
     public function orElse(callable $f): Result
@@ -68,13 +92,13 @@ final readonly class Err implements Result
 
     #[Override]
     #[NoDiscard]
-    public function catchTag(string|UnitEnum $tag, callable $f): Result
+    public function catch(string|UnitEnum $type, callable $f): Result
     {
-        if ($tag instanceof UnitEnum) {
-            return $this->error === $tag ? $f($tag) : $this;
+        if ($type instanceof UnitEnum) {
+            return $this->error === $type ? $f($type) : $this;
         }
 
-        if (!$this->error instanceof $tag) {
+        if (!$this->error instanceof $type) {
             return $this;
         }
 
@@ -89,6 +113,9 @@ final readonly class Err implements Result
         return $this;
     }
 
+    /**
+     * @param callable(E): mixed $f
+     */
     #[Override]
     public function inspectErr(callable $f): static
     {
@@ -97,36 +124,66 @@ final readonly class Err implements Result
         return $this;
     }
 
+    /**
+     * @template B
+     *
+     * @param callable(E): B $err
+     *
+     * @return B
+     */
     #[Override]
     public function match(callable $ok, callable $err): mixed
     {
         return $err($this->error);
     }
 
+    /**
+     * @throws UnwrapError always: an `Err` has no value.
+     */
     #[Override]
     public function unwrap(): never
     {
         throw new UnwrapError('Called unwrap() on Err', $this->error);
     }
 
+    /**
+     * @throws UnwrapError always, with `$message`.
+     */
     #[Override]
     public function expect(string $message): never
     {
         throw new UnwrapError($message, $this->error);
     }
 
+    /**
+     * @return E
+     */
     #[Override]
     public function unwrapErr(): mixed
     {
         return $this->error;
     }
 
+    /**
+     * @template U
+     *
+     * @param U $default
+     *
+     * @return U
+     */
     #[Override]
-    public function unwrapOr(mixed $fallback): mixed
+    public function unwrapOr(mixed $default): mixed
     {
-        return $fallback;
+        return $default;
     }
 
+    /**
+     * @template U
+     *
+     * @param callable(E): U $f
+     *
+     * @return U
+     */
     #[Override]
     public function unwrapOrElse(callable $f): mixed
     {
@@ -134,14 +191,25 @@ final readonly class Err implements Result
     }
 
     /**
-     * Hands this `Err` to `gen()`, which stops and closes the generator. Resuming it is a bug.
+     * Hands this `Err` to `gen()`, which stops and destroys the generator. Resuming it is a defect.
+     *
+     * @return Generator<int, Err<E>, mixed, never>
      */
     #[Override]
     public function bind(): Generator
     {
         yield $this;
 
-        throw new LogicException('Result: a generator was resumed after it yielded an Err');
+        throw new GeneratorError('A generator was resumed after it yielded an Err');
+    }
+
+    /**
+     * @return array{ok: false, error: E}
+     */
+    #[Override]
+    public function toArray(): array
+    {
+        return ['ok' => false, 'error' => $this->error];
     }
 
     /**
@@ -150,6 +218,6 @@ final readonly class Err implements Result
     #[Override]
     public function jsonSerialize(): array
     {
-        return ['ok' => false, 'error' => $this->error];
+        return $this->toArray();
     }
 }

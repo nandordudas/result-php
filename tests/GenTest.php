@@ -6,8 +6,8 @@ namespace NandorDudas\Result\Tests;
 
 use Generator;
 use JsonException;
-use LogicException;
 use NandorDudas\Result\Err;
+use NandorDudas\Result\Exception\GeneratorError;
 use NandorDudas\Result\Ok;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
@@ -98,8 +98,8 @@ final class GenTest extends TestCase
 
     public function testGenRejectsAPlainYield(): void
     {
-        $this->expectException(LogicException::class);
-        $this->expectExceptionMessageIs('Result\gen(): yield only through yield from $result->bind()');
+        $this->expectException(GeneratorError::class);
+        $this->expectExceptionMessageIs('gen(): yield only through yield from $result->bind()');
 
         /** @phpstan-ignore argument.type, argument.templateType (deliberate misuse) */
         (void) gen(static function (): Generator {
@@ -114,7 +114,7 @@ final class GenTest extends TestCase
         $generator = err('e')->bind();
         static::assertEquals(err('e'), $generator->current());
 
-        $this->expectException(LogicException::class);
+        $this->expectException(GeneratorError::class);
         $generator->next();
     }
 }
