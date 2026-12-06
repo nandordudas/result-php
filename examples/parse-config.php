@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+// Turn throwing code into a Result, chain the steps that can fail, and handle both outcomes.
+// Run: php examples/parse-config.php
+
+namespace NandorDudas\Result\Examples;
+
+use Exception;
+use JsonException;
+use NandorDudas\Result\Result;
+
+use function NandorDudas\Result\err;
+use function NandorDudas\Result\ok;
+use function NandorDudas\Result\try_catch;
+
+require_once __DIR__ . '/../vendor/autoload.php';
+
+enum ConfigError
+{
+    case InvalidJson;
+    case MissingPort;
+    case PortOutOfRange;
+}
+
+final readonly class Config
+{
+    public function __construct(
+        public int $port,
+    ) {}
+}
+
+/**
+ * @return Result<Config, ConfigError>
+ */
+function parse_config(string $text): Result
+{
+    return try_catch(
+        static fn(): mixed => json_decode($text, associative: true, flags: JSON_THROW_ON_ERROR),
+        static fn(Exception $e): ConfigError => $e instanceof JsonException ? ConfigError::InvalidJson : throw $e,
+    )
+        ->andThen(static fn(mixed $data): Result => is_array($data) && is_int($data['port'] ?? null)
+            ? ok($data['port'])
+            : err(ConfigError::MissingPort))
+        ->andThen(static fn(int $port): Result => $port >= 1 && $port <= 65_535
+            ? ok(new Config($port))
+            : err(ConfigError::PortOutOfRange));
+}
+
+foreach (['{"port": 8080}', '{oops', '{}', '{"port": 70000}'] as $text) {
+    echo
+        parse_config($text)
+            ->catchTag(ConfigError::MissingPort, static fn(): Result => ok(new Config(3000)))
+            ->match(
+                ok: static fn(Config $config): string => "listening on {$config->port}",
+                err: static fn(ConfigError $error): string => "invalid config: {$error->name}",
+            ),
+        PHP_EOL;
+}

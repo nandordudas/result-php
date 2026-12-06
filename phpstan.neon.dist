@@ -1,0 +1,20 @@
+# PHPStan at the strictest level. tests/Types holds compile-time tests: assertType() calls
+# that PHPStan checks, the counterpart of result-ts's src/result.type-test.ts.
+parameters:
+    level: max
+    additionalConstructors:
+        - PHPUnit\Framework\TestCase::setUp
+    phpVersion: 80500
+    paths:
+        - src
+        - tests
+        - examples
+        - scripts
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: true
+    checkUninitializedProperties: true
+    checkImplicitMixed: true
+    checkBenevolentUnionTypes: true
+    reportPossiblyNonexistentGeneralArrayOffset: true
+    reportAnyTypeWideningInVarTag: true
+    checkMissingCallableSignature: true
