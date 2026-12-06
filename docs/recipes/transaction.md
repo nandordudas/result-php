@@ -21,6 +21,8 @@ bob can't send 500 → alice 70, bob 50
 
 The failed transfers changed nothing: bob's credit to alice was rolled back.
 
+For a whole database layer built on the same rule (typed rows, constraint violations as `Err`s, a cache), see [Database layer](database.md).
+
 ## Source
 
 [`examples/pdo-transaction.php`](https://github.com/nandordudas/result-php/blob/main/examples/pdo-transaction.php), run in CI against an in-memory SQLite database:

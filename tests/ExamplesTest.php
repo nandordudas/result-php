@@ -88,6 +88,21 @@ final class ExamplesTest extends TestCase
             malformed reply: not a thumbnail
 
             TXT];
+        yield 'database' => ['database.php', <<<'TXT'
+            mysql config: DB_USERNAME is not set
+            connected before first query: no
+            registered Ada as #1
+            registered Grace as #2
+            rejected Ada again: constraint violation (SQLSTATE 23000)
+            rows: users 2, audit 2
+            rows: users 2, audit 2 (cache hits: 1)
+            found Grace (cache hits: 1)
+            no user nobody@example.com (cache hits: 1)
+            no user nobody@example.com (cache hits: 2)
+            exception propagated: bug in the middle of a transaction
+            rows: users 2, audit 2 (the delete was rolled back)
+
+            TXT];
     }
 
     #[DataProvider('examples')]

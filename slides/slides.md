@@ -339,6 +339,7 @@ Runnable examples, checked in CI:
 - [HTTP client](https://nandordudas.github.io/result-php/recipes/http): typed failures and a retry policy over error classes
 - [File management](https://nandordudas.github.io/result-php/recipes/files): `false` + warning → `Err`, atomic writes
 - [Database transaction](https://nandordudas.github.io/result-php/recipes/transaction): Ok commits, Err rolls back
+- [Database layer](https://nandordudas.github.io/result-php/recipes/database): missing rows and constraint violations as Errs, typed rows, a cache
 - [Queues and worker processes](https://nandordudas.github.io/result-php/recipes/queue): Results as JSON across a process boundary
 
 ---

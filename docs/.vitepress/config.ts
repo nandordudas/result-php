@@ -53,6 +53,7 @@ export default defineConfig({
             { text: 'HTTP client', link: '/recipes/http' },
             { text: 'File management', link: '/recipes/files' },
             { text: 'Database transaction', link: '/recipes/transaction' },
+            { text: 'Database layer', link: '/recipes/database' },
             { text: 'Queues and worker processes', link: '/recipes/queue' },
           ],
         },
