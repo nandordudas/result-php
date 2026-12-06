@@ -12,6 +12,7 @@ export default defineConfig({
   lastUpdated: true,
   srcExclude: ['README.md'],
   head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/result-php/logo.svg' }],
     ['meta', { name: 'theme-color', content: '#7c3aed' }],
     ['meta', { property: 'og:title', content: 'result-php' }],
     ['meta', { property: 'og:description', content: 'Typed Result<T, E> for PHP 8.5' }],
@@ -44,6 +45,7 @@ export default defineConfig({
       ],
       '/reference/': [{ text: 'Reference', items: [{ text: 'API', link: '/reference/api' }] }],
     },
+    logo: '/logo.svg',
     socialLinks: [{ icon: 'github', link: repo }],
     editLink: { pattern: `${repo}/edit/main/docs/:path`, text: 'Edit this page on GitHub' },
     search: { provider: 'local' },

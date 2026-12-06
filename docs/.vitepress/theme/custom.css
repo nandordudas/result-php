@@ -1,0 +1,40 @@
+/* Brand: PHP violet; the hero gradient ends in the logo's Ok emerald and Err rose. */
+:root {
+  --vp-c-brand-1: #7c3aed;
+  --vp-c-brand-2: #8b5cf6;
+  --vp-c-brand-3: #a78bfa;
+  --vp-c-brand-soft: rgba(139, 92, 246, 0.14);
+
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #8b5cf6 30%, #10b981 70%, #f43f5e);
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, #8b5cf655 50%, #10b98155 50%);
+  --vp-home-hero-image-filter: blur(56px);
+
+  --vp-custom-block-tip-border: var(--vp-c-brand-2);
+
+  /* Self-hosted via Fontsource, VitePress's stacks as fallback. */
+  --vp-font-family-base:
+    'Figtree Variable', -apple-system, BlinkMacSystemFont, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
+  --vp-font-family-mono:
+    'Maple Mono', ui-monospace, 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', monospace;
+}
+
+/*
+ * Maple Mono ships its ligatures (=>, ===, !==, ?->, //, …) in the contextual
+ * alternates feature, not `liga`. VitePress resets code to
+ * `font-feature-settings: normal`; turn `calt` on explicitly so it survives.
+ */
+code,
+kbd,
+samp,
+pre {
+  font-variant-ligatures: contextual;
+  font-feature-settings: 'calt' 1;
+}
+
+.dark {
+  --vp-c-brand-1: #a78bfa;
+  --vp-c-brand-2: #8b5cf6;
+  --vp-c-brand-3: #7c3aed;
+}

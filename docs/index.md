@@ -5,6 +5,9 @@ hero:
   name: result-php
   text: Typed Result&lt;T, E&gt; for PHP 8.5
   tagline: Expected failures as values, checked by PHPStan and Mago. Defects keep throwing.
+  image:
+    src: /logo.svg
+    alt: result-php
   actions:
     - theme: brand
       text: Get started
