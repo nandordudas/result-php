@@ -1,0 +1,18 @@
+{
+  "name": "result-php-slides",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "description": "Slidev deck for nandordudas/result-php, published at https://nandordudas.github.io/result-php/slides/. Not part of the Composer package.",
+  "scripts": {
+    "dev": "slidev --open",
+    "build": "slidev build --base /result-php/slides/ --out ../docs/.vitepress/dist/slides",
+    "export": "slidev export"
+  },
+  "devDependencies": {
+    "@fontsource-variable/figtree": "^5.3.0",
+    "@fontsource/maple-mono": "^5.3.0",
+    "@slidev/cli": "^53.2.1",
+    "@slidev/theme-default": "^0.25.0"
+  }
+}

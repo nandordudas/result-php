@@ -6,6 +6,7 @@
 /docs               export-ignore
 /examples           export-ignore
 /scripts            export-ignore
+/slides             export-ignore
 /tests              export-ignore
 /.gitattributes     export-ignore
 /.gitignore         export-ignore

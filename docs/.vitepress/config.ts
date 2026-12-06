@@ -26,6 +26,7 @@ export default defineConfig({
       { text: 'Guide', link: '/guide/getting-started', activeMatch: '/guide/' },
       { text: 'Recipes', link: '/recipes/forms', activeMatch: '/recipes/' },
       { text: 'API', link: '/reference/api', activeMatch: '/reference/' },
+      { text: 'Slides', link: 'https://nandordudas.github.io/result-php/slides/' },
       { text: 'Packagist', link: packagist },
       { text: 'result-ts', link: 'https://nandordudas.github.io/result-ts/' },
     ],

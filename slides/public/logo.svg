@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="result-php">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a4258"/>
+      <stop offset="1" stop-color="#1f2435"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6b7390"/>
+      <stop offset="1" stop-color="#2c3244"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".3" cy="0" r="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".08"/>
+      <stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="26" y1="0" x2="46" y2="0">
+      <stop offset="0" stop-color="#3dba7a"/>
+      <stop offset=".5" stop-color="#b98a6b"/>
+      <stop offset="1" stop-color="#e65c5c"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".22"/>
+    </linearGradient>
+    <filter id="soft" filterUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
+    <path id="arc" d="M10.7 30.3l8.3 10C23 35 29 22.7 35.5 22.7c3 0 5.5 5 9.9 9.6l7.9 8"/>
+    <path id="bar" d="M53.3 23.9L37.7 40.3"/>
+  </defs>
+  <rect x="2.3" y="2.3" width="59.4" height="59.4" rx="13" fill="url(#bg)" stroke="url(#rim)" stroke-width=".6"/>
+  <rect x="2.3" y="2.3" width="59.4" height="59.4" rx="13" fill="url(#glow)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g filter="url(#soft)" opacity=".4" stroke-width="7">
+      <use href="#arc" stroke="url(#flow)"/>
+      <use href="#bar" stroke="#e65c5c"/>
+    </g>
+    <g transform="translate(0 1.6)" filter="url(#soft)" stroke="#0b0e16" stroke-width="5.5" opacity=".7">
+      <use href="#arc"/>
+      <use href="#bar"/>
+    </g>
+    <g stroke-width="5.5">
+      <use href="#arc" stroke="url(#flow)"/>
+      <use href="#bar" stroke="#e65c5c"/>
+    </g>
+    <g stroke-width="5.5" stroke="url(#shade)">
+      <use href="#arc"/>
+      <use href="#bar"/>
+    </g>
+  </g>
+</svg>

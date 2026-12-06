@@ -16,6 +16,13 @@ composer mutation   # Infection, 100% MSI
 composer bench      # PHPBench benchmarks in bench/ (local only); results in docs/reference/performance.md
 ```
 
+The docs site and the slide deck are separate pnpm projects:
+
+```sh
+cd docs && pnpm install && pnpm dev      # VitePress site
+cd slides && pnpm install && pnpm dev    # Slidev deck
+```
+
 | Tool | Role |
 | --- | --- |
 | [Mago](https://mago.carthage.software) | formatter, linter (with the PHPUnit integration) and analyzer |

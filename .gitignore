@@ -4,6 +4,8 @@
 /build/
 /infection.log
 /docs/node_modules/
+/slides/node_modules/
+/slides/.slidev/
 /docs/.vitepress/cache/
 /docs/.vitepress/dist/
 /.archify/
