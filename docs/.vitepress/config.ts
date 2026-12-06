@@ -54,6 +54,7 @@ export default defineConfig({
             { text: 'File management', link: '/recipes/files' },
             { text: 'Database transaction', link: '/recipes/transaction' },
             { text: 'Database layer', link: '/recipes/database' },
+            { text: 'State machine', link: '/recipes/state-machine' },
             { text: 'Queues and worker processes', link: '/recipes/queue' },
           ],
         },

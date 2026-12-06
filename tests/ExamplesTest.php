@@ -103,6 +103,14 @@ final class ExamplesTest extends TestCase
             rows: users 2, audit 2 (the delete was rolled back)
 
             TXT];
+        yield 'state-machine' => ['state-machine.php', <<<'TXT'
+            Release notes: PUBLISH refused in draft: Event "PUBLISH" cannot be handled in state "draft".
+            Release notes: SUBMIT refused in draft: An empty document cannot be submitted.
+            Blog post: PUBLISH refused in review: Only editors can publish.
+            Blog post is now review
+            Blog post: published
+
+            TXT];
     }
 
     #[DataProvider('examples')]

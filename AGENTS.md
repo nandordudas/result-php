@@ -30,7 +30,7 @@ Run `composer fmt` before checking.
 - **Helpers are namespaced snake_case functions** (Mago's naming rule; `try` is reserved, hence `try_catch`). They're autoloaded through `autoload.files`.
 - **Callbacks whose return value is ignored** (`inspect`, `inspectErr`) are typed `callable(T): mixed`, not `void`: PHPStan rejects a value-returning arrow function where `callable(): void` is declared.
 - **Template defaults** (`@template E = never`) keep inference total where an argument can't show a parameter (`from_array()` with an Ok-only shape). Both analyzers support them.
-- **No runtime dependencies.** `require` holds only `php`.
+- **No runtime dependencies.** `require` holds only `php`. An example may use a `require-dev` package (`examples/state-machine.php` uses `nandordudas/state-machine`), the library never.
 
 ## Toolchain gotchas
 

@@ -340,6 +340,7 @@ Runnable examples, checked in CI:
 - [File management](https://nandordudas.github.io/result-php/recipes/files): `false` + warning → `Err`, atomic writes
 - [Database transaction](https://nandordudas.github.io/result-php/recipes/transaction): Ok commits, Err rolls back
 - [Database layer](https://nandordudas.github.io/result-php/recipes/database): missing rows and constraint violations as Errs, typed rows, a cache
+- [State machine](https://nandordudas.github.io/result-php/recipes/state-machine): a refused event is an Err with the reasons to show
 - [Queues and worker processes](https://nandordudas.github.io/result-php/recipes/queue): Results as JSON across a process boundary
 
 ---
