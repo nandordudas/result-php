@@ -33,6 +33,7 @@
     "require-dev": {
         "carthage-software/mago": "^1.65",
         "infection/infection": "^0.35",
+        "phpbench/phpbench": "^1.7",
         "phpstan/phpstan": "^2.4",
         "phpunit/phpunit": "^13.5"
     },
@@ -48,7 +49,8 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "NandorDudas\\Result\\Tests\\": "tests/"
+            "NandorDudas\\Result\\Tests\\": "tests/",
+            "NandorDudas\\Result\\Benchmarks\\": "bench/"
         }
     },
     "config": {
@@ -78,7 +80,8 @@
             "@lint",
             "@analyze",
             "@test:coverage"
-        ]
+        ],
+        "bench": "phpbench run --report=result"
     },
     "scripts-descriptions": {
         "fmt": "Format the code with Mago",
@@ -88,6 +91,7 @@
         "test": "Run PHPUnit",
         "test:coverage": "PHPUnit, failing below 100% line and method coverage of src/ (needs pcov or Xdebug)",
         "mutation": "Mutation testing with Infection (100% MSI required)",
-        "check": "Everything CI runs except mutation testing"
+        "check": "Everything CI runs except mutation testing",
+        "bench": "Run the PHPBench benchmarks in bench/ (local only: shared CI runners are too noisy)"
     }
 }

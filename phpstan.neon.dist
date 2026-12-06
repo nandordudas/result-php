@@ -10,6 +10,7 @@ parameters:
         - tests
         - examples
         - scripts
+        - bench
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: true
     checkUninitializedProperties: true

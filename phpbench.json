@@ -1,0 +1,29 @@
+{
+    "$schema": "./vendor/phpbench/phpbench/phpbench.schema.json",
+    "runner.bootstrap": "vendor/autoload.php",
+    "runner.path": "bench",
+    "runner.file_pattern": "*Bench.php",
+    "runner.php_config": {
+        "opcache.enable_cli": 1,
+        "zend.assertions": -1
+    },
+    "runner.revs": 1000,
+    "runner.iterations": 10,
+    "runner.warmup": 2,
+    "runner.retry_threshold": 5,
+    "report.generators": {
+        "result": {
+            "generator": "expression",
+            "break": [
+                "benchmark"
+            ],
+            "cols": {
+                "subject": null,
+                "set": null,
+                "mode": null,
+                "rstdev": null,
+                "ops/s": "format(\"%d\", 1000000 / mode(result_time_avg))"
+            }
+        }
+    }
+}

@@ -3,7 +3,7 @@
 php-version = "8.5.0"
 
 [source]
-paths = ["src", "tests", "examples", "scripts"]
+paths = ["src", "tests", "examples", "scripts", "bench"]
 includes = ["vendor"]
 excludes = ["build"]
 

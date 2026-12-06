@@ -13,6 +13,7 @@ composer install
 composer fmt        # format with Mago
 composer check      # validate → mago format --check → mago lint → mago analyze + PHPStan max → PHPUnit (100% coverage gate)
 composer mutation   # Infection, 100% MSI
+composer bench      # PHPBench benchmarks in bench/ (local only); results in docs/reference/performance.md
 ```
 
 | Tool | Role |

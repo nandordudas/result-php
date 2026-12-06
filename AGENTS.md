@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`nandordudas/result-php` is a typed `Result<T, E>` library for PHP 8.5, the counterpart of [result-ts](https://github.com/nandordudas/result-ts). The library is `src/`: `Result.php` (the interface), `Ok.php`, `Err.php`, `functions.php`, and `Exception/` (everything the library throws, behind the `ResultException` marker interface). Everything else is tests, examples, tooling or docs. The public API is listed in `docs/reference/api.md` and the design rules are in `docs/guide/`.
+`nandordudas/result-php` is a typed `Result<T, E>` library for PHP 8.5, the counterpart of [result-ts](https://github.com/nandordudas/result-ts). The library is `src/`: `Result.php` (the interface), `Ok.php`, `Err.php`, `functions.php`, and `Exception/` (everything the library throws, behind the `ResultException` marker interface). Everything else is tests, examples, benchmarks (`bench/`), tooling or docs. The public API is listed in `docs/reference/api.md` and the design rules are in `docs/guide/`.
 
 ## Done means
 
@@ -47,6 +47,13 @@ Run `composer fmt` before checking.
 - Code on the site is imported from `examples/*.php` with `<<< @/../examples/file.php#region` (`// #region name` … `// #endregion name` markers). `tests/ExamplesTest.php` runs every example and compares its output, so the docs can't drift. After editing an example, check its regions and the README, which quotes the examples literally.
 - In frontmatter (home page hero and features), write generics as `&lt;T, E&gt;`, or VitePress drops them as HTML.
 - `.github/workflows/docs.yml` builds on pushes to `main` that touch `docs/` or `examples/` and deploys to https://nandordudas.github.io/result-php/. `pnpm build` fails on dead links.
+
+## Benchmarks (`bench/`)
+
+- PHPBench, run with `composer bench` (config in `phpbench.json`: OPcache on, JIT off). Local only, never in CI. Mago and PHPStan check `bench/` like the rest.
+- Compare styles fairly: every subject in a class does the same work (same checks, same objects built), and the throwing style never touches `Result`. Loop with `for`, not `range()`, inside timed code.
+- Exception cost grows with the call stack, so failure benchmarks run under `CallStack::depths()` (0, 25 and 50 extra frames).
+- `docs/reference/performance.md` quotes the numbers. Re-run and update it when a benchmark or a hot path in `src/` changes.
 
 ## Commits and releases
 
