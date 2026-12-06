@@ -43,7 +43,15 @@ export default defineConfig({
           ],
         },
       ],
-      '/reference/': [{ text: 'Reference', items: [{ text: 'API', link: '/reference/api' }] }],
+      '/reference/': [
+        {
+          text: 'Reference',
+          items: [
+            { text: 'API', link: '/reference/api' },
+            { text: 'Performance', link: '/reference/performance' },
+          ],
+        },
+      ],
     },
     logo: '/logo.svg',
     socialLinks: [{ icon: 'github', link: repo }],

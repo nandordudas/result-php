@@ -24,5 +24,5 @@ So:
 
 - Errors are values. Enum cases and small readonly classes describe them precisely (see [Errors](./errors.md)).
 - Steps compose: `map`, `andThen` and `orElse` chain with no `try` blocks in between.
-- There are no stack traces for expected failures. Creating an `Err` costs the same as creating any small object.
+- There are no stack traces for expected failures. Creating an `Err` costs the same as creating any small object, while an exception's cost grows with the call stack: at 50 frames deep, returning an `Err` is ~28× faster than throwing (see [Performance](../reference/performance.md)).
 - `#[\NoDiscard]` on every transformation, so a forgotten result is a warning.
