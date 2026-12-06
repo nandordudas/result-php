@@ -28,7 +28,7 @@ assert_ok($result);       // throws unless Ok; afterwards $result is Ok<T> for t
 echo $result->value;
 ```
 
-`UnwrapError` extends `\Error`. Its `$cause` holds the error, or the value for `unwrapErr` and `assert_err`. When the cause is a `Throwable`, it's also `getPrevious()`.
+`Exception\UnwrapError` extends `\Error`. Its `$cause` holds the error, or the value for `unwrapErr` and `assert_err`. When the cause is a `Throwable`, it's also `getPrevious()`.
 
 ## Collections: `all`
 
@@ -42,26 +42,27 @@ all([ok(1), err('x'), err('y')]);    // Err('x'): the first Err; reading stops t
 
 `all()` accepts any iterable, including generators. It stops reading at the first `Err`.
 
-## JSON, queues, caches
+## Arrays, JSON, queues, caches
 
-`Result` implements `JsonSerializable`:
+`toArray()` gives the plain form, and `Result` implements `JsonSerializable` with the same shape:
 
 ```php
+ok(8080)->toArray();                // ['ok' => true, 'value' => 8080]
 json_encode(ok(['port' => 8080]));   // {"ok":true,"value":{"port":8080}}
 json_encode(err('InvalidJson'));     // {"ok":false,"error":"InvalidJson"}
 ```
 
-To decode:
+To rebuild one:
 
 ```php
-use function NandorDudas\Result\{from_json, is_result_json};
+use function NandorDudas\Result\{from_array, is_result_array};
 
 $data = json_decode($payload, associative: true, flags: JSON_THROW_ON_ERROR);
-if (is_result_json($data)) {        // shape check: ['ok' => true, 'value' => …] | ['ok' => false, 'error' => …]
-    $result = from_json($data);
+if (is_result_array($data)) {        // shape check: ['ok' => true, 'value' => …] | ['ok' => false, 'error' => …]
+    $result = from_array($data);
 }
 ```
 
-`from_json` validates the shape and throws `InvalidArgumentException` if it's wrong. It doesn't check the payload's types. If the data is untrusted, validate it (for example with `andThen`).
+`from_array` validates the shape and throws `NandorDudas\Result\Exception\InvalidArgumentException` if it's wrong. That's an `\Exception`, so `try_catch(fn () => from_array($data))` turns it into an `Err`. It doesn't check the payload's types. If the data is untrusted, validate it (for example with `andThen`).
 
 Enum errors serialize as their value only when they are backed enums. Pure enums can't be JSON-encoded, so map the error first: `->mapErr(fn (ConfigError $e) => $e->name)`.

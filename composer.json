@@ -25,7 +25,7 @@
     "support": {
         "issues": "https://github.com/nandordudas/result-php/issues",
         "source": "https://github.com/nandordudas/result-php",
-        "docs": "https://github.com/nandordudas/result-php/tree/main/docs"
+        "docs": "https://nandordudas.github.io/result-php/"
     },
     "require": {
         "php": "^8.5"

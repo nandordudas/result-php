@@ -2,27 +2,9 @@
 
 A chain of `andThen` calls gets hard to read once later steps need earlier values. `gen()` lets you write the steps one after another:
 
-```php
-use function NandorDudas\Result\{gen, ok};
+<<< @/../examples/transfer.php#transfer
 
-/** @return Result<Receipt, AccountNotFound|InsufficientFunds> */
-function transfer(Bank $bank, string $from, string $to, int $amount): Result
-{
-    return gen(
-        /** @return Generator<int, Err<AccountNotFound|InsufficientFunds>, mixed, Ok<Receipt>> */
-        static function () use ($bank, $from, $to, $amount): Generator {
-            $source = yield from $bank->balance($from)->bind();
-            $target = yield from $bank->balance($to)->bind();
-            $remaining = yield from debit($source, $amount)->bind();
-
-            $bank->save($from, $remaining);
-            $bank->save($to, $target + $amount);
-
-            return ok(new Receipt($from, $to, $amount));
-        },
-    );
-}
-```
+The full file runs in CI: [`examples/transfer.php`](https://github.com/nandordudas/result-php/blob/main/examples/transfer.php).
 
 ## How it works
 
@@ -53,7 +35,7 @@ A `yield` inside such a `finally` block makes PHP throw. Don't yield while clean
 
 ## Rules
 
-- Yield only through `yield from $result->bind()`. A plain `yield` gives a `LogicException`, because it's a bug.
+- Yield only through `yield from $result->bind()`. A plain `yield` throws `GeneratorError` (an `\Error`), because it's a bug.
 - The body returns a `Result`, not a bare value.
 - Exceptions are not caught. A throw inside the body propagates out of `gen()`.
 

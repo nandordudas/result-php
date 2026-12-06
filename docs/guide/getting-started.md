@@ -53,9 +53,28 @@ echo $result->match(
 );
 ```
 
+## A complete example
+
+Wrap throwing code with `try_catch`, chain the steps that can fail, recover from one error with `catch`, and handle both outcomes:
+
+<<< @/../examples/parse-config.php#parse
+
+<<< @/../examples/parse-config.php#handle
+
+This prints:
+
+```text
+listening on 8080
+invalid config: InvalidJson
+listening on 3000
+invalid config: PortOutOfRange
+```
+
+The file is [`examples/parse-config.php`](https://github.com/nandordudas/result-php/blob/main/examples/parse-config.php). `tests/ExamplesTest.php` runs it in CI and compares the output, so this page can't drift from the library.
+
 ## Next
 
 - [Why Result](./why.md): which failures become `Err`
-- [Errors](./errors.md): enums, classes and `catchTag`
+- [Errors](./errors.md): enums, classes and `catch`
 - [Generators](./generators.md): `gen()` and `bind()`
 - [API reference](../reference/api.md)

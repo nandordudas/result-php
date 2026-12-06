@@ -13,7 +13,7 @@ This is the rule the whole library follows:
 
 So:
 
-- `try_catch()` catches `\Exception` only. An `\Error` (`TypeError`, `ValueError`, `UnwrapError`) is a defect and propagates. Map the exceptions you expect in `$onThrow` and rethrow the rest:
+- `try_catch()` catches `\Exception` only. An `\Error` (`TypeError`, `ValueError`, `UnwrapError`, `GeneratorError`) is a defect and propagates. Map the exceptions you expect in `$onThrow` and rethrow the rest:
   ```php
   try_catch($f, static fn(Exception $e): ConfigError => $e instanceof JsonException ? ConfigError::InvalidJson : throw $e);
   ```
