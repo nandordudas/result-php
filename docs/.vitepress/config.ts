@@ -42,6 +42,7 @@ export default defineConfig({
             { text: 'Interop', link: '/guide/interop' },
             { text: 'Static analysis', link: '/guide/static-analysis' },
             { text: 'Coming from result-ts', link: '/guide/from-result-ts' },
+            { text: 'AI agent skill', link: '/guide/agent-skill' },
           ],
         },
       ],

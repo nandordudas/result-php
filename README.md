@@ -116,6 +116,16 @@ Both examples run in CI: [`examples/`](./examples) (`php examples/transfer.php`)
 
 Everything lives in the `NandorDudas\Result` namespace. The helpers are namespaced functions (`use function NandorDudas\Result\ok;`). Full reference: [`docs/reference/api.md`](https://nandordudas.github.io/result-php/reference/api).
 
+## Agent skill
+
+The package ships an agent skill (`skills/result-php`) that teaches coding agents (Claude Code, Cursor, Codex, OpenCode, GitHub Copilot) to apply the library: expected failures vs. defects, enum and class errors, `gen()` with cleanup, boundaries, migration from `try` / `catch`, and a review checklist.
+
+```sh
+npx skills add nandordudas/result-php
+```
+
+More: [AI agent skill](https://nandordudas.github.io/result-php/guide/agent-skill).
+
 ## Documentation
 
 - [Getting started](https://nandordudas.github.io/result-php/guide/getting-started)
