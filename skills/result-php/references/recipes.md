@@ -1,6 +1,6 @@
-# Recipes
+# Recipes (PHP 7.2)
 
-Each is condensed from a runnable file in the repository's `examples/` (full versions on https://nandordudas.github.io/result-php/recipes/forms).
+Condensed from the PHP 8.5 library's runnable `examples/` and rewritten for 7.2: closures instead of arrow functions, `instanceof` chains instead of `match`, final error classes instead of enums.
 
 ## HTTP client: typed failures, retry only what's transient
 
@@ -9,12 +9,20 @@ Each is condensed from a runnable file in the repository's `examples/` (full ver
 function get_json(Transport $transport, string $url, float $timeout = 5.0): Result
 {
     $response = try_catch(
-        static fn(): Response => $transport->get($url, $timeout),
-        static fn(Exception $e): NetworkError|Timeout => match (true) {
-            $e instanceof TransportFailed && $e->timedOut => new Timeout($url, $timeout),
-            $e instanceof TransportFailed => new NetworkError($url),
-            default => throw $e,
+        static function () use ($transport, $url, $timeout): Response {
+            return $transport->get($url, $timeout);
         },
+        /** @return NetworkError|Timeout */
+        static function (Exception $e) use ($url, $timeout) {
+            if ($e instanceof TransportFailed && $e->timedOut) {
+                return new Timeout($url, $timeout);
+            }
+            if ($e instanceof TransportFailed) {
+                return new NetworkError($url);
+            }
+
+            throw $e;
+        }
     );
     if ($response->isErr()) {
         return $response;
@@ -25,8 +33,8 @@ function get_json(Transport $transport, string $url, float $timeout = 5.0): Resu
         return err(new HttpStatus($url, $status));
     }
 
-    // Without JSON_THROW_ON_ERROR: a failure is a value, no exception trace.
-    $data = json_decode($response->value->body, associative: true);
+    // A decode failure is a value, no exception trace (JSON_THROW_ON_ERROR is 7.3+ anyway).
+    $data = json_decode($response->value->body, true);
 
     return json_last_error() === JSON_ERROR_NONE ? ok($data) : err(new InvalidJson($url, json_last_error_msg()));
 }
@@ -51,7 +59,15 @@ function with_retry(callable $attempt, callable $isRetryable, int $retries, call
 }
 ```
 
-Retry on a predicate over error types (network, timeout, 5xx, 429), never over messages.
+Retry on a predicate over error types (network, timeout, 5xx, 429), never over messages:
+
+```php
+$isRetryable = static function ($e): bool {
+    return $e instanceof NetworkError
+        || $e instanceof Timeout
+        || ($e instanceof HttpStatus && ($e->status >= 500 || $e->status === 429));
+};
+```
 
 ## PDO transaction: Ok commits, Err rolls back
 
@@ -111,7 +127,9 @@ function fs(string $path, callable $call): Result
     return $value === false ? err(new IoFailed($path, $warning)) : ok($value);
 }
 
-$text = fs($path, static fn(): string|false => file_get_contents($path));
+$text = fs($path, static function () use ($path) {
+    return file_get_contents($path);
+});
 ```
 
 Check for a missing file first (`is_file`) when the caller should see `NotFound` rather than a generic `IoFailed`. Write atomically: write a temp file, `rename()` it, delete the temp file in `finally`.
@@ -142,12 +160,23 @@ function validate_signup(array $input): Result
 function signup_handler(UserRepository $users, array $body): HttpResponse
 {
     return signup($users, $body)->match(
-        ok: static fn(int $id): HttpResponse => new HttpResponse(201, ['id' => $id]),
-        err: static fn(InvalidFields|EmailTaken|Unavailable $e): HttpResponse => match (true) {
-            $e instanceof InvalidFields => new HttpResponse(422, ['errors' => $e->fields]),
-            $e instanceof EmailTaken => new HttpResponse(409, ['error' => 'email already registered']),
-            $e instanceof Unavailable => new HttpResponse(503, ['error' => 'try again later']),
+        static function (int $id): HttpResponse {
+            return new HttpResponse(201, ['id' => $id]);
         },
+        /** @param InvalidFields|EmailTaken|Unavailable $e */
+        static function ($e): HttpResponse {
+            if ($e instanceof InvalidFields) {
+                return new HttpResponse(422, ['errors' => $e->fields]);
+            }
+            if ($e instanceof EmailTaken) {
+                return new HttpResponse(409, ['error' => 'email already registered']);
+            }
+            if ($e instanceof Unavailable) {
+                return new HttpResponse(503, ['error' => 'try again later']);
+            }
+
+            throw new \Error('Unhandled signup error ' . get_class($e));
+        }
     );
 }
 ```
@@ -156,36 +185,47 @@ function signup_handler(UserRepository $users, array $body): HttpResponse
 
 ## Queues, caches, worker processes: Results as JSON
 
+Error objects encode as their public properties (a data-less class becomes `{}`), so send a string code and map it back on receipt.
+
 Producer / worker:
 
 ```php
-echo json_encode(resize($job), JSON_THROW_ON_ERROR), PHP_EOL;   // {"ok":false,"error":"too_large"}
+$reply = resize($job)->mapErr(static function (ResizeError $e): string {
+    return $e->code();   // 'too_large', 'unsupported_format', …
+});
+
+echo json_encode($reply), PHP_EOL;   // {"ok":false,"error":"too_large"}
 ```
 
 Consumer (untrusted input):
 
 ```php
+const RESIZE_ERRORS = ['too_large' => TooLarge::class, 'unsupported_format' => UnsupportedFormat::class];
+
 /** @return Result<Thumbnail, ResizeError|MalformedReply> */
 function read_reply(string $line): Result
 {
-    $data = json_decode($line, associative: true);
-    if (!is_result_array($data)) {
+    $data = json_decode($line, true);
+    if (json_last_error() !== JSON_ERROR_NONE || !is_result_array($data)) {
         return err(new MalformedReply('not a Result'));
     }
 
     $reply = from_array($data);
     if ($reply->isErr()) {
-        $error = is_string($reply->error) ? ResizeError::tryFrom($reply->error) : null;
+        $code = $reply->error;
+        if (is_string($code) && isset(RESIZE_ERRORS[$code])) {
+            $class = RESIZE_ERRORS[$code];
 
-        return err($error ?? new MalformedReply('unknown error'));
+            return err(new $class());
+        }
+
+        return err(new MalformedReply('unknown error'));
     }
 
     return thumbnail($reply->value);   // validates the value's shape
 }
 ```
 
-Use backed enums for errors that cross JSON (pure enums can't be encoded), and rebuild them with `tryFrom`.
-
 ## State machines
 
-A refused event (a guard said no, the event isn't valid in this state) is an expected failure: `transition()` returns `Result<State, Refused>`, with the event, the current state and the reasons to show the user. A failing hook or a concurrent write is a defect and still throws. Chain steps with `andThen()`; it stops at the first refusal, but steps already applied stay applied, so wrap steps that must happen together in a transaction. See `examples/state-machine.php` (uses `nandordudas/state-machine`).
+A refused event (a guard said no, the event isn't valid in this state) is an expected failure: `transition()` returns `Result<State, Refused>`, with the event, the current state and the reasons to show the user. A failing hook or a concurrent write is a defect and still throws. Chain steps with `andThen()`; it stops at the first refusal, but steps already applied stay applied, so wrap steps that must happen together in a transaction.
