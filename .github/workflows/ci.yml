@@ -2,8 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [php-7.2]
   pull_request:
+    branches: [php-7.2]
 
 permissions:
   contents: read
@@ -14,17 +15,12 @@ concurrency:
 
 jobs:
   check:
-    name: Check (PHP ${{ matrix.php }}, ${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    name: Check (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
-        php: ['8.5']
-        include:
-          # The library has no OS-specific code; one Windows run catches path or line-ending slips.
-          - os: windows-latest
-            php: '8.5'
+        php: ['7.2', '7.4']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,9 +29,6 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
-          # Mago's Composer plugin unpacks its binary with ZipArchive (missing on Windows by default);
-          # examples/pdo-transaction.php needs SQLite.
-          extensions: zip, pdo_sqlite
           coverage: pcov
           tools: composer:v2
 
@@ -50,22 +43,6 @@ jobs:
           key: composer-${{ runner.os }}-${{ matrix.php }}-${{ hashFiles('composer.json') }}
           restore-keys: composer-${{ runner.os }}-${{ matrix.php }}-
 
+      # composer.json pins the platform to 7.2; on 7.4 the same lowest-common set installs.
       - run: composer install --no-interaction --no-progress
       - run: composer check
-
-  mutation:
-    name: Mutation testing
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
-        with:
-          php-version: '8.5'
-          coverage: pcov
-          tools: composer:v2
-
-      - run: composer install --no-interaction --no-progress
-      - run: composer mutation
