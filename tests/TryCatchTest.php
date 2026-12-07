@@ -5,58 +5,63 @@ declare(strict_types=1);
 namespace NandorDudas\Result\Tests;
 
 use Exception;
-use JsonException;
-use NandorDudas\Result\Err;
-use NandorDudas\Result\Ok;
 use NandorDudas\Result\Tests\Fixtures\ConfigError;
-use PHPUnit\Framework\Attributes\CoversFunction;
+use NandorDudas\Result\Tests\Fixtures\InvalidJson;
+use NandorDudas\Result\Tests\Fixtures\Json;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use TypeError;
+use UnexpectedValueException;
 
 use function NandorDudas\Result\err;
 use function NandorDudas\Result\ok;
 use function NandorDudas\Result\try_catch;
 
-#[CoversFunction('NandorDudas\Result\try_catch')]
+/**
+ * @covers \NandorDudas\Result\try_catch
+ */
 final class TryCatchTest extends TestCase
 {
     public function testTryCatchReturnsTheValue(): void
     {
         static::assertEquals(
             ok(['port' => 8080]),
-            try_catch(static fn(): mixed => json_decode(
-                '{"port": 8080}',
-                associative: true,
-                flags: JSON_THROW_ON_ERROR,
-            )),
+            try_catch(static function () {
+                return Json::decode('{"port": 8080}', true);
+            })
         );
     }
 
     public function testTryCatchTurnsAnExceptionIntoErr(): void
     {
-        $result = try_catch(static fn(): mixed => json_decode('{oops', associative: true, flags: JSON_THROW_ON_ERROR));
+        $result = try_catch(static function () {
+            return Json::decode('{oops', true);
+        });
 
-        static::assertInstanceOf(JsonException::class, $result->unwrapErr());
+        static::assertInstanceOf(UnexpectedValueException::class, $result->unwrapErr());
     }
 
     public function testTryCatchMapsTheException(): void
     {
         $result = try_catch(
-            static fn(): mixed => json_decode('{oops', associative: true, flags: JSON_THROW_ON_ERROR),
-            static fn(Exception $e): ConfigError => $e instanceof JsonException ? ConfigError::InvalidJson : throw $e,
+            static function () {
+                return Json::decode('{oops', true);
+            },
+            [self::class, 'invalidJson']
         );
 
-        static::assertEquals(err(ConfigError::InvalidJson), $result);
+        static::assertEquals(err(new InvalidJson()), $result);
     }
 
     public function testTryCatchMapperCanRethrowWhatItDoesNotExpect(): void
     {
         $this->expectException(RuntimeException::class);
 
-        (void) try_catch(
-            static fn(): never => throw new RuntimeException('disk on fire'),
-            static fn(Exception $e): ConfigError => $e instanceof JsonException ? ConfigError::InvalidJson : throw $e,
+        try_catch(
+            static function () {
+                throw new RuntimeException('disk on fire');
+            },
+            [self::class, 'invalidJson']
         );
     }
 
@@ -64,6 +69,22 @@ final class TryCatchTest extends TestCase
     {
         $this->expectException(TypeError::class);
 
-        (void) try_catch(static fn(): never => throw new TypeError('a defect, not an expected failure'));
+        try_catch(static function () {
+            throw new TypeError('a defect, not an expected failure');
+        });
+    }
+
+    /**
+     * Maps the one exception the tests expect and rethrows the rest.
+     *
+     * @throws Exception
+     */
+    public static function invalidJson(Exception $e): ConfigError
+    {
+        if ($e instanceof UnexpectedValueException) {
+            return new InvalidJson();
+        }
+
+        throw $e;
     }
 }

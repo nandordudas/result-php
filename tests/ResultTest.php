@@ -9,18 +9,21 @@ use NandorDudas\Result\Exception\ResultException;
 use NandorDudas\Result\Exception\UnwrapError;
 use NandorDudas\Result\Ok;
 use NandorDudas\Result\Result;
+use NandorDudas\Result\Tests\Fixtures\BadPort;
 use NandorDudas\Result\Tests\Fixtures\ConfigError;
+use NandorDudas\Result\Tests\Fixtures\InvalidJson;
 use NandorDudas\Result\Tests\Fixtures\NotFound;
 use NandorDudas\Result\Tests\Fixtures\Timeout;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 use function NandorDudas\Result\err;
 use function NandorDudas\Result\ok;
 
-#[CoversClass(Ok::class)]
-#[CoversClass(Err::class)]
-#[CoversClass(UnwrapError::class)]
+/**
+ * @covers \NandorDudas\Result\Ok::<public>
+ * @covers \NandorDudas\Result\Err::<public>
+ * @covers \NandorDudas\Result\Exception\UnwrapError
+ */
 final class ResultTest extends TestCase
 {
     public function testVariantsAndProperties(): void
@@ -35,23 +38,23 @@ final class ResultTest extends TestCase
 
     public function testMapTransformsOnlyTheValue(): void
     {
-        static::assertEquals(ok(42), ok(21)->map(static fn(int $n): int => $n * 2));
+        static::assertEquals(ok(42), ok(21)->map(static function (int $n): int { return $n * 2; }));
 
         $err = err('boom');
-        static::assertSame($err, $err->map(static fn(): never => static::fail('map ran on Err')));
+        static::assertSame($err, $err->map(static function () { static::fail('map ran on Err'); }));
     }
 
     public function testMapErrTransformsOnlyTheError(): void
     {
-        static::assertEquals(err('BOOM'), err('boom')->mapErr(strtoupper(...)));
+        static::assertEquals(err('BOOM'), err('boom')->mapErr('strtoupper'));
 
         $ok = ok(1);
-        static::assertSame($ok, $ok->mapErr(static fn(): never => static::fail('mapErr ran on Ok')));
+        static::assertSame($ok, $ok->mapErr(static function () { static::fail('mapErr ran on Ok'); }));
     }
 
     public function testAndThenChainsAStepThatCanFail(): void
     {
-        $half = static fn(int $n): Result => ($n % 2) === 0 ? ok(intdiv($n, num2: 2)) : err('odd');
+        $half = static function (int $n): Result { return ($n % 2) === 0 ? ok(intdiv($n, 2)) : err('odd'); };
 
         static::assertEquals(ok(21), ok(42)->andThen($half));
         static::assertEquals(err('odd'), ok(21)->andThen($half));
@@ -62,42 +65,49 @@ final class ResultTest extends TestCase
 
     public function testOrElseRecovers(): void
     {
-        static::assertEquals(ok(3000), err('missing')->orElse(static fn(): Ok => ok(3000)));
-        static::assertEquals(err('still'), err('missing')->orElse(static fn(): Err => err('still')));
+        static::assertEquals(ok(3000), err('missing')->orElse(static function (): Ok { return ok(3000); }));
+        static::assertEquals(err('still'), err('missing')->orElse(static function (): Err { return err('still'); }));
 
         $ok = ok(1);
-        static::assertSame($ok, $ok->orElse(static fn(): never => static::fail('orElse ran on Ok')));
+        static::assertSame($ok, $ok->orElse(static function () { static::fail('orElse ran on Ok'); }));
     }
 
-    public function testCatchRecoversAnEnumCase(): void
+    public function testCatchRecoversOneCaseOfAnErrorFamily(): void
     {
-        $recovered = err(
-            ConfigError::BadPort,
-        )->catch(ConfigError::BadPort, static fn(ConfigError $e): Ok => ok($e->name));
-        static::assertEquals(ok('BadPort'), $recovered);
+        $badPort = new BadPort();
+        $recovered = err($badPort)->catch(BadPort::class, static function (BadPort $e) use ($badPort): Ok {
+            static::assertSame($badPort, $e);
 
-        $other = err(ConfigError::InvalidJson);
-        static::assertSame($other, $other->catch(ConfigError::BadPort, static fn(): never => static::fail(
-            'wrong case',
-        )));
+            return ok(3000);
+        });
+        static::assertEquals(ok(3000), $recovered);
+
+        $other = err(new InvalidJson());
+        static::assertSame($other, $other->catch(BadPort::class, static function () {
+            static::fail('wrong case');
+        }));
+
+        static::assertEquals(ok('any config error'), $other->catch(ConfigError::class, static function (): Ok {
+            return ok('any config error');
+        }));
     }
 
     public function testCatchRecoversAnErrorClass(): void
     {
         $notFound = new NotFound('user 7');
-        $recovered = err($notFound)->catch(NotFound::class, static fn(NotFound $e): Ok => ok($e->getMessage()));
+        $recovered = err($notFound)->catch(NotFound::class, static function (NotFound $e): Ok { return ok($e->getMessage()); });
         static::assertEquals(ok('user 7'), $recovered);
 
         $timeout = err(new Timeout());
-        static::assertSame($timeout, $timeout->catch(NotFound::class, static fn(): never => static::fail(
-            'wrong class',
-        )));
+        static::assertSame($timeout, $timeout->catch(NotFound::class, static function () { static::fail(
+            'wrong class'
+        ); }));
 
         $scalar = err('not an object');
-        static::assertSame($scalar, $scalar->catch(NotFound::class, static fn(): never => static::fail('scalar')));
+        static::assertSame($scalar, $scalar->catch(NotFound::class, static function () { static::fail('scalar'); }));
 
         $ok = ok(1);
-        static::assertSame($ok, $ok->catch(NotFound::class, static fn(): never => static::fail('catch ran on Ok')));
+        static::assertSame($ok, $ok->catch(NotFound::class, static function () { static::fail('catch ran on Ok'); }));
     }
 
     public function testInspectRunsASideEffectAndReturnsTheSameInstance(): void
@@ -124,10 +134,16 @@ final class ResultTest extends TestCase
 
     public function testMatchHandlesBothOutcomes(): void
     {
-        $describe = static fn(Result $r): string => Typed::result($r)->match(
-            ok: static fn(int $v): string => "ok {$v}",
-            err: static fn(string $e): string => "err {$e}",
-        );
+        $describe = static function (Result $r): string {
+            return Typed::result($r)->match(
+                static function (int $v): string {
+                    return "ok {$v}";
+                },
+                static function (string $e): string {
+                    return "err {$e}";
+                }
+            );
+        };
 
         static::assertSame('ok 1', $describe(ok(1)));
         static::assertSame('err x', $describe(err('x')));
@@ -138,12 +154,12 @@ final class ResultTest extends TestCase
         static::assertSame(1, ok(1)->unwrap());
         static::assertSame(1, ok(1)->expect('needed'));
         static::assertSame(1, ok(1)->unwrapOr(2));
-        static::assertSame(1, ok(1)->unwrapOrElse(static fn(): never => static::fail('unwrapOrElse ran on Ok')));
+        static::assertSame(1, ok(1)->unwrapOrElse(static function () { static::fail('unwrapOrElse ran on Ok'); }));
         static::assertSame('e', err('e')->unwrapErr());
         static::assertSame(2, err('e')->unwrapOr(2));
         static::assertSame(
             'fallback for e',
-            err('e')->unwrapOrElse(static fn(string $e): string => "fallback for {$e}"),
+            err('e')->unwrapOrElse(static function (string $e): string { return "fallback for {$e}"; })
         );
     }
 
@@ -151,7 +167,7 @@ final class ResultTest extends TestCase
     {
         $cause = new NotFound('user 7');
 
-        $e = Thrown::unwrapError(static fn(): never => err($cause)->unwrap());
+        $e = Thrown::unwrapError(static function () use ($cause) { err($cause)->unwrap(); });
         static::assertSame('Called unwrap() on Err', $e->getMessage());
         static::assertSame($cause, $e->cause);
         static::assertSame($cause, $e->getPrevious());
@@ -159,7 +175,7 @@ final class ResultTest extends TestCase
 
     public function testExpectOnErrThrowsWithTheGivenMessage(): void
     {
-        $e = Thrown::unwrapError(static fn(): never => err('missing')->expect('config is required'));
+        $e = Thrown::unwrapError(static function () { err('missing')->expect('config is required'); });
         static::assertSame('config is required', $e->getMessage());
         static::assertSame('missing', $e->cause);
         static::assertNull($e->getPrevious());
@@ -167,14 +183,14 @@ final class ResultTest extends TestCase
 
     public function testUnwrapErrOnOkThrowsWithTheValueAsCause(): void
     {
-        $e = Thrown::unwrapError(static fn(): never => ok(5)->unwrapErr());
+        $e = Thrown::unwrapError(static function () { ok(5)->unwrapErr(); });
         static::assertSame('Called unwrapErr() on Ok', $e->getMessage());
         static::assertSame(5, $e->cause);
     }
 
     public function testUnwrapErrorIsADefectOfThisLibrary(): void
     {
-        $e = Thrown::unwrapError(static fn(): mixed => Typed::result(err('e'))->unwrap());
+        $e = Thrown::unwrapError(static function () { return Typed::result(err('e'))->unwrap(); });
 
         static::assertInstanceOf(\Error::class, $e);
         static::assertInstanceOf(ResultException::class, $e);

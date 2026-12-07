@@ -4,9 +4,17 @@ declare(strict_types=1);
 
 namespace NandorDudas\Result\Tests\Fixtures;
 
-final readonly class Config
+final class Config
 {
-    public function __construct(
-        public int $port,
-    ) {}
+    /**
+     * @var int
+     *
+     * @readonly
+     */
+    public $port;
+
+    public function __construct(int $port)
+    {
+        $this->port = $port;
+    }
 }

@@ -6,9 +6,6 @@ namespace NandorDudas\Result;
 
 use Generator;
 use NandorDudas\Result\Exception\UnwrapError;
-use NoDiscard;
-use Override;
-use UnitEnum;
 
 /**
  * Success: holds the value. Create one with `ok($value)` or `new Ok($value)`.
@@ -17,19 +14,26 @@ use UnitEnum;
  *
  * @implements Result<T, never>
  */
-final readonly class Ok implements Result
+final class Ok implements Result
 {
+    /**
+     * @var T
+     *
+     * @readonly
+     */
+    public $value;
+
     /**
      * @param T $value
      */
-    public function __construct(
-        public mixed $value,
-    ) {}
+    public function __construct($value)
+    {
+        $this->value = $value;
+    }
 
     /**
      * @return true
      */
-    #[Override]
     public function isOk(): bool
     {
         return true;
@@ -38,7 +42,6 @@ final readonly class Ok implements Result
     /**
      * @return false
      */
-    #[Override]
     public function isErr(): bool
     {
         return false;
@@ -51,16 +54,15 @@ final readonly class Ok implements Result
      *
      * @return Ok<U>
      */
-    #[Override]
-    #[NoDiscard]
-    public function map(callable $f): self
+    public function map(callable $f): Result
     {
         return new self($f($this->value));
     }
 
-    #[Override]
-    #[NoDiscard]
-    public function mapErr(callable $f): static
+    /**
+     * @return static
+     */
+    public function mapErr(callable $f): Result
     {
         return $this;
     }
@@ -73,40 +75,43 @@ final readonly class Ok implements Result
      *
      * @return Result<U, F>
      */
-    #[Override]
-    #[NoDiscard]
     public function andThen(callable $f): Result
     {
         return $f($this->value);
     }
 
-    #[Override]
-    #[NoDiscard]
-    public function orElse(callable $f): static
+    /**
+     * @return static
+     */
+    public function orElse(callable $f): Result
     {
         return $this;
     }
 
-    #[Override]
-    #[NoDiscard]
-    public function catch(string|UnitEnum $type, callable $f): static
+    /**
+     * @return static
+     */
+    public function catch(string $type, callable $f): Result
     {
         return $this;
     }
 
     /**
      * @param callable(T): mixed $f
+     *
+     * @return static
      */
-    #[Override]
-    public function inspect(callable $f): static
+    public function inspect(callable $f): Result
     {
         $f($this->value);
 
         return $this;
     }
 
-    #[Override]
-    public function inspectErr(callable $f): static
+    /**
+     * @return static
+     */
+    public function inspectErr(callable $f): Result
     {
         return $this;
     }
@@ -118,8 +123,7 @@ final readonly class Ok implements Result
      *
      * @return A
      */
-    #[Override]
-    public function match(callable $ok, callable $err): mixed
+    public function match(callable $ok, callable $err)
     {
         return $ok($this->value);
     }
@@ -127,8 +131,7 @@ final readonly class Ok implements Result
     /**
      * @return T
      */
-    #[Override]
-    public function unwrap(): mixed
+    public function unwrap()
     {
         return $this->value;
     }
@@ -136,17 +139,17 @@ final readonly class Ok implements Result
     /**
      * @return T
      */
-    #[Override]
-    public function expect(string $message): mixed
+    public function expect(string $message)
     {
         return $this->value;
     }
 
     /**
      * @throws UnwrapError always: an `Ok` has no error.
+     *
+     * @return never
      */
-    #[Override]
-    public function unwrapErr(): never
+    public function unwrapErr()
     {
         throw new UnwrapError('Called unwrapErr() on Ok', $this->value);
     }
@@ -154,8 +157,7 @@ final readonly class Ok implements Result
     /**
      * @return T
      */
-    #[Override]
-    public function unwrapOr(mixed $default): mixed
+    public function unwrapOr($default)
     {
         return $this->value;
     }
@@ -163,8 +165,7 @@ final readonly class Ok implements Result
     /**
      * @return T
      */
-    #[Override]
-    public function unwrapOrElse(callable $f): mixed
+    public function unwrapOrElse(callable $f)
     {
         return $this->value;
     }
@@ -174,7 +175,6 @@ final readonly class Ok implements Result
      *
      * @return Generator<int, Err<never>, mixed, T>
      */
-    #[Override]
     public function bind(): Generator
     {
         yield from [];
@@ -185,7 +185,6 @@ final readonly class Ok implements Result
     /**
      * @return array{ok: true, value: T}
      */
-    #[Override]
     public function toArray(): array
     {
         return ['ok' => true, 'value' => $this->value];
@@ -194,7 +193,6 @@ final readonly class Ok implements Result
     /**
      * @return array{ok: true, value: T}
      */
-    #[Override]
     public function jsonSerialize(): array
     {
         return $this->toArray();

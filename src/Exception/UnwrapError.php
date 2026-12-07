@@ -16,10 +16,19 @@ use Throwable;
  */
 final class UnwrapError extends Error implements ResultException
 {
-    public function __construct(
-        string $message,
-        public readonly mixed $cause = null,
-    ) {
-        parent::__construct($message, previous: $cause instanceof Throwable ? $cause : null);
+    /**
+     * @var mixed
+     *
+     * @readonly
+     */
+    public $cause;
+
+    /**
+     * @param mixed $cause
+     */
+    public function __construct(string $message, $cause = null)
+    {
+        parent::__construct($message, 0, $cause instanceof Throwable ? $cause : null);
+        $this->cause = $cause;
     }
 }

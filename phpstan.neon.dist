@@ -1,16 +1,18 @@
 # PHPStan at the strictest level. tests/Types holds compile-time tests: assertType() calls
 # that PHPStan checks, the counterpart of result-ts's src/result.type-test.ts.
+# Bleeding edge enforces the @readonly tags that stand in for PHP 8.1 readonly properties.
+includes:
+    - phar://phpstan.phar/conf/bleedingEdge.neon
+
 parameters:
     level: max
     additionalConstructors:
         - PHPUnit\Framework\TestCase::setUp
-    phpVersion: 80500
+    phpVersion: 70200
     paths:
         - src
         - tests
-        - examples
         - scripts
-        - bench
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: true
     checkUninitializedProperties: true

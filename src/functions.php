@@ -9,7 +9,6 @@ use Generator;
 use NandorDudas\Result\Exception\GeneratorError;
 use NandorDudas\Result\Exception\InvalidArgumentException;
 use NandorDudas\Result\Exception\UnwrapError;
-use NoDiscard;
 
 /**
  * Success.
@@ -20,14 +19,13 @@ use NoDiscard;
  *
  * @return Ok<T>
  */
-#[NoDiscard]
-function ok(mixed $value = null): Ok
+function ok($value = null): Ok
 {
     return new Ok($value);
 }
 
 /**
- * Expected failure. Use an enum case or an error class as `$error` to match on it later.
+ * Expected failure. Use an error class as `$error` to match on it later with `catch()`.
  *
  * @template E
  *
@@ -35,8 +33,7 @@ function ok(mixed $value = null): Ok
  *
  * @return Err<E>
  */
-#[NoDiscard]
-function err(mixed $error): Err
+function err($error): Err
 {
     return new Err($error);
 }
@@ -46,7 +43,7 @@ function err(mixed $error): Err
  *
  * Only `\Exception` is caught: an `\Error` (`TypeError`, `ValueError`, `UnwrapError`, …) is a
  * defect and propagates. Map the exceptions you expect in `$onThrow` and rethrow the rest:
- * `fn (Exception $e) => $e instanceof JsonException ? ConfigError::InvalidJson : throw $e`.
+ * `function (Exception $e) { if ($e instanceof JsonException) { return new InvalidJson(); } throw $e; }`.
  *
  * @template T
  * @template E
@@ -56,7 +53,6 @@ function err(mixed $error): Err
  *
  * @return ($onThrow is null ? Result<T, Exception> : Result<T, E>)
  */
-#[NoDiscard]
 function try_catch(callable $f, ?callable $onThrow = null): Result
 {
     try {
@@ -87,7 +83,6 @@ function try_catch(callable $f, ?callable $onThrow = null): Result
  *
  * @return Result<T, E|F>
  */
-#[NoDiscard]
 function gen(callable $body): Result
 {
     $generator = $body();
@@ -118,7 +113,6 @@ function gen(callable $body): Result
  *
  * @return Result<array<K, T>, E>
  */
-#[NoDiscard]
 function all(iterable $results): Result
 {
     $values = [];
@@ -172,12 +166,14 @@ function assert_err(Result $result, string $message = 'Expected Err, got Ok'): v
 }
 
 /**
- * Shape check for untrusted input (`json_decode($json, associative: true)`, a queue message):
+ * Shape check for untrusted input (`json_decode($json, true)`, a queue message):
  * `['ok' => true, 'value' => …]` or `['ok' => false, 'error' => …]`. The payload is not checked.
+ *
+ * @param mixed $value
  *
  * @phpstan-assert-if-true array{ok: true, value: mixed}|array{ok: false, error: mixed} $value
  */
-function is_result_array(mixed $value): bool
+function is_result_array($value): bool
 {
     if (!is_array($value) || !array_key_exists('ok', $value) || !is_bool($value['ok'])) {
         return false;
@@ -199,12 +195,11 @@ function is_result_array(mixed $value): bool
  *
  * @throws InvalidArgumentException if the shape is wrong.
  */
-#[NoDiscard]
 function from_array(array $array): Result
 {
     if (!is_result_array($array)) {
         throw new InvalidArgumentException(
-            "from_array(): expected ['ok' => true, 'value' => …] or ['ok' => false, 'error' => …]",
+            "from_array(): expected ['ok' => true, 'value' => …] or ['ok' => false, 'error' => …]"
         );
     }
 

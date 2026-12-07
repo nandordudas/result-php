@@ -7,32 +7,36 @@ namespace NandorDudas\Result;
 use Generator;
 use NandorDudas\Result\Exception\GeneratorError;
 use NandorDudas\Result\Exception\UnwrapError;
-use NoDiscard;
-use Override;
-use UnitEnum;
 
 /**
  * Expected failure: holds the error. Create one with `err($error)` or `new Err($error)`.
  *
- * The error is usually an enum case or a small readonly class; it does not have to be a `Throwable`.
+ * The error is usually a small final class (one per kind of failure); it does not have to be a `Throwable`.
  *
  * @template-covariant E
  *
  * @implements Result<never, E>
  */
-final readonly class Err implements Result
+final class Err implements Result
 {
+    /**
+     * @var E
+     *
+     * @readonly
+     */
+    public $error;
+
     /**
      * @param E $error
      */
-    public function __construct(
-        public mixed $error,
-    ) {}
+    public function __construct($error)
+    {
+        $this->error = $error;
+    }
 
     /**
      * @return false
      */
-    #[Override]
     public function isOk(): bool
     {
         return false;
@@ -41,15 +45,15 @@ final readonly class Err implements Result
     /**
      * @return true
      */
-    #[Override]
     public function isErr(): bool
     {
         return true;
     }
 
-    #[Override]
-    #[NoDiscard]
-    public function map(callable $f): static
+    /**
+     * @return static
+     */
+    public function map(callable $f): Result
     {
         return $this;
     }
@@ -61,16 +65,15 @@ final readonly class Err implements Result
      *
      * @return Err<F>
      */
-    #[Override]
-    #[NoDiscard]
-    public function mapErr(callable $f): self
+    public function mapErr(callable $f): Result
     {
         return new self($f($this->error));
     }
 
-    #[Override]
-    #[NoDiscard]
-    public function andThen(callable $f): static
+    /**
+     * @return static
+     */
+    public function andThen(callable $f): Result
     {
         return $this;
     }
@@ -83,41 +86,30 @@ final readonly class Err implements Result
      *
      * @return Result<U, F>
      */
-    #[Override]
-    #[NoDiscard]
     public function orElse(callable $f): Result
     {
         return $f($this->error);
     }
 
-    #[Override]
-    #[NoDiscard]
-    public function catch(string|UnitEnum $type, callable $f): Result
+    public function catch(string $type, callable $f): Result
     {
-        if ($type instanceof UnitEnum) {
-            return $this->error === $type ? $f($type) : $this;
-        }
-
-        if (!$this->error instanceof $type) {
-            return $this;
-        }
-
-        // Mago narrows `E instanceof class-string<C>` to never here; PHPStan infers C.
-        // @mago-expect analysis:docblock-type-contradiction
-        return $f($this->error);
+        return $this->error instanceof $type ? $f($this->error) : $this;
     }
 
-    #[Override]
-    public function inspect(callable $f): static
+    /**
+     * @return static
+     */
+    public function inspect(callable $f): Result
     {
         return $this;
     }
 
     /**
      * @param callable(E): mixed $f
+     *
+     * @return static
      */
-    #[Override]
-    public function inspectErr(callable $f): static
+    public function inspectErr(callable $f): Result
     {
         $f($this->error);
 
@@ -131,26 +123,27 @@ final readonly class Err implements Result
      *
      * @return B
      */
-    #[Override]
-    public function match(callable $ok, callable $err): mixed
+    public function match(callable $ok, callable $err)
     {
         return $err($this->error);
     }
 
     /**
      * @throws UnwrapError always: an `Err` has no value.
+     *
+     * @return never
      */
-    #[Override]
-    public function unwrap(): never
+    public function unwrap()
     {
         throw new UnwrapError('Called unwrap() on Err', $this->error);
     }
 
     /**
      * @throws UnwrapError always, with `$message`.
+     *
+     * @return never
      */
-    #[Override]
-    public function expect(string $message): never
+    public function expect(string $message)
     {
         throw new UnwrapError($message, $this->error);
     }
@@ -158,8 +151,7 @@ final readonly class Err implements Result
     /**
      * @return E
      */
-    #[Override]
-    public function unwrapErr(): mixed
+    public function unwrapErr()
     {
         return $this->error;
     }
@@ -171,8 +163,7 @@ final readonly class Err implements Result
      *
      * @return U
      */
-    #[Override]
-    public function unwrapOr(mixed $default): mixed
+    public function unwrapOr($default)
     {
         return $default;
     }
@@ -184,8 +175,7 @@ final readonly class Err implements Result
      *
      * @return U
      */
-    #[Override]
-    public function unwrapOrElse(callable $f): mixed
+    public function unwrapOrElse(callable $f)
     {
         return $f($this->error);
     }
@@ -195,7 +185,6 @@ final readonly class Err implements Result
      *
      * @return Generator<int, Err<E>, mixed, never>
      */
-    #[Override]
     public function bind(): Generator
     {
         yield $this;
@@ -206,7 +195,6 @@ final readonly class Err implements Result
     /**
      * @return array{ok: false, error: E}
      */
-    #[Override]
     public function toArray(): array
     {
         return ['ok' => false, 'error' => $this->error];
@@ -215,7 +203,6 @@ final readonly class Err implements Result
     /**
      * @return array{ok: false, error: E}
      */
-    #[Override]
     public function jsonSerialize(): array
     {
         return $this->toArray();

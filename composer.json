@@ -1,6 +1,6 @@
 {
     "name": "nandordudas/result-php",
-    "description": "Typed Result<T, E> for PHP 8.5: generator do-notation, #[\\NoDiscard], enum and class tagged errors, generics for PHPStan and Mago",
+    "description": "Typed Result<T, E> for PHP 7.2: generator do-notation, class tagged errors, generics for PHPStan (port of the PHP 8.5 library)",
     "license": "MIT",
     "type": "library",
     "keywords": [
@@ -11,8 +11,6 @@
         "monad",
         "generator",
         "phpstan",
-        "mago",
-        "nodiscard",
         "tagged-errors",
         "agent-skills"
     ],
@@ -29,15 +27,11 @@
         "docs": "https://nandordudas.github.io/result-php/"
     },
     "require": {
-        "php": "^8.5"
+        "php": "^7.2"
     },
     "require-dev": {
-        "carthage-software/mago": "^1.65",
-        "infection/infection": "^0.35",
-        "nandordudas/state-machine": "^3.1",
-        "phpbench/phpbench": "^1.7",
-        "phpstan/phpstan": "^2.4",
-        "phpunit/phpunit": "^13.5"
+        "phpstan/phpstan": "^1.12",
+        "phpunit/phpunit": "^8.5"
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
@@ -51,49 +45,32 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "NandorDudas\\Result\\Tests\\": "tests/",
-            "NandorDudas\\Result\\Benchmarks\\": "bench/"
+            "NandorDudas\\Result\\Tests\\": "tests/"
         }
     },
     "config": {
-        "allow-plugins": {
-            "carthage-software/mago": true,
-            "infection/extension-installer": true
+        "platform": {
+            "php": "7.2.34"
         },
         "sort-packages": true
     },
     "scripts": {
-        "fmt": "mago format",
-        "fmt:check": "mago format --check",
-        "lint": "mago lint",
-        "analyze": [
-            "mago analyze",
-            "phpstan analyse --memory-limit=1G"
-        ],
+        "analyze": "phpstan analyse --memory-limit=1G",
         "test": "phpunit",
         "test:coverage": [
             "phpunit --coverage-clover build/clover.xml",
             "@php scripts/coverage-check.php build/clover.xml"
         ],
-        "mutation": "infection --threads=max --show-mutations",
         "check": [
             "@composer validate --strict",
-            "@fmt:check",
-            "@lint",
             "@analyze",
             "@test:coverage"
-        ],
-        "bench": "phpbench run --report=result"
+        ]
     },
     "scripts-descriptions": {
-        "fmt": "Format the code with Mago",
-        "fmt:check": "Fail if the code is not formatted",
-        "lint": "Lint with Mago",
-        "analyze": "Static analysis with Mago and PHPStan (level max), including the type tests in tests/Types",
+        "analyze": "Static analysis with PHPStan (level max), including the type tests in tests/Types",
         "test": "Run PHPUnit",
         "test:coverage": "PHPUnit, failing below 100% line and method coverage of src/ (needs pcov or Xdebug)",
-        "mutation": "Mutation testing with Infection (100% MSI required)",
-        "check": "Everything CI runs except mutation testing",
-        "bench": "Run the PHPBench benchmarks in bench/ (local only: shared CI runners are too noisy)"
+        "check": "Everything CI runs"
     }
 }

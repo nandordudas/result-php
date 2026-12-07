@@ -12,8 +12,7 @@ use NandorDudas\Result\Exception\ResultException;
 use NandorDudas\Result\Exception\UnwrapError;
 use NandorDudas\Result\Ok;
 use NandorDudas\Result\Result;
-use PHPUnit\Framework\Attributes\CoversFunction;
-use PHPUnit\Framework\Attributes\DataProvider;
+use NandorDudas\Result\Tests\Fixtures\Json;
 use PHPUnit\Framework\TestCase;
 
 use function NandorDudas\Result\all;
@@ -25,13 +24,15 @@ use function NandorDudas\Result\is_result_array;
 use function NandorDudas\Result\ok;
 use function NandorDudas\Result\try_catch;
 
-#[CoversFunction('NandorDudas\Result\ok')]
-#[CoversFunction('NandorDudas\Result\err')]
-#[CoversFunction('NandorDudas\Result\all')]
-#[CoversFunction('NandorDudas\Result\assert_ok')]
-#[CoversFunction('NandorDudas\Result\assert_err')]
-#[CoversFunction('NandorDudas\Result\is_result_array')]
-#[CoversFunction('NandorDudas\Result\from_array')]
+/**
+ * @covers \NandorDudas\Result\ok
+ * @covers \NandorDudas\Result\err
+ * @covers \NandorDudas\Result\all
+ * @covers \NandorDudas\Result\assert_ok
+ * @covers \NandorDudas\Result\assert_err
+ * @covers \NandorDudas\Result\is_result_array
+ * @covers \NandorDudas\Result\from_array
+ */
 final class FunctionsTest extends TestCase
 {
     public function testConstructors(): void
@@ -71,7 +72,7 @@ final class FunctionsTest extends TestCase
         static::assertSame(1, $result->value);
 
         $e = Thrown::unwrapError(static function (): void {
-            assert_ok(Typed::result(err('e')), message: 'need a value');
+            assert_ok(Typed::result(err('e')), 'need a value');
         });
         static::assertSame('need a value', $e->getMessage());
         static::assertSame('e', $e->cause);
@@ -84,13 +85,13 @@ final class FunctionsTest extends TestCase
         static::assertSame('e', $result->error);
 
         $this->expectException(UnwrapError::class);
-        $this->expectExceptionMessageIs('Expected Err, got Ok');
+        $this->expectExceptionMessage('Expected Err, got Ok');
         assert_err(Typed::result(ok(1)));
     }
 
     public function testAssertOkDefaultMessage(): void
     {
-        $this->expectExceptionMessageIs('Expected Ok, got Err');
+        $this->expectExceptionMessage('Expected Ok, got Err');
 
         assert_ok(Typed::result(err('e')));
     }
@@ -110,8 +111,12 @@ final class FunctionsTest extends TestCase
         yield 'not an array' => ['{"ok":true}', false];
     }
 
-    #[DataProvider('arrayShapes')]
-    public function testIsResultArray(mixed $value, bool $expected): void
+    /**
+     * @dataProvider arrayShapes
+     *
+     * @param mixed $value
+     */
+    public function testIsResultArray($value, bool $expected): void
     {
         static::assertSame($expected, is_result_array($value));
     }
@@ -119,12 +124,7 @@ final class FunctionsTest extends TestCase
     public function testFromArrayRoundTripsThroughJson(): void
     {
         foreach ([ok(['port' => 8080]), err('InvalidJson'), ok(null)] as $result) {
-            // @mago-expect analysis:mixed-assignment
-            $json = json_decode(
-                json_encode($result, JSON_THROW_ON_ERROR),
-                associative: true,
-                flags: JSON_THROW_ON_ERROR,
-            );
+            $json = Json::decode((string) json_encode($result), true);
             static::assertTrue(is_result_array($json));
             static::assertEquals($result, from_array($json));
         }
@@ -139,7 +139,7 @@ final class FunctionsTest extends TestCase
 
     public function testFromArrayRejectsAMalformedShapeWithAnException(): void
     {
-        $e = try_catch(static fn(): Result => from_array(self::untrusted()))->unwrapErr();
+        $e = try_catch(static function (): Result { return from_array(self::untrusted()); })->unwrapErr();
 
         static::assertInstanceOf(InvalidArgumentException::class, $e);
         static::assertInstanceOf(\InvalidArgumentException::class, $e);
@@ -154,7 +154,7 @@ final class FunctionsTest extends TestCase
     private static function untrusted(): array
     {
         /** @var array{ok: true, value: int} */
-        return json_decode('{"ok": true}', associative: true, flags: JSON_THROW_ON_ERROR);
+        return Json::decode('{"ok": true}', true);
     }
 
     /**

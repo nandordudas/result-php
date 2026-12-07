@@ -19,7 +19,7 @@ $coveredMethods = (int) $metrics->getAttribute('coveredmethods');
 
 echo "coverage: {$covered}/{$statements} lines, {$coveredMethods}/{$methods} methods\n";
 if ($statements === 0 || $covered !== $statements || $coveredMethods !== $methods) {
-    fwrite(STDERR, data: "coverage-check: src/ must be 100% covered\n");
+    fwrite(STDERR, "coverage-check: src/ must be 100% covered\n");
     exit(1);
 }
 
@@ -30,7 +30,7 @@ function coverage_metrics(string $file): ?DOMElement
         return null;
     }
 
-    $nodes = new DOMXPath($document)->query('/coverage/project/metrics');
+    $nodes = (new DOMXPath($document))->query('/coverage/project/metrics');
     $metrics = $nodes === false ? null : $nodes->item(0);
 
     return $metrics instanceof DOMElement ? $metrics : null;

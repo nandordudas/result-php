@@ -7,9 +7,6 @@ namespace NandorDudas\Result;
 use Generator;
 use JsonSerializable;
 use NandorDudas\Result\Exception\UnwrapError;
-use NoDiscard;
-use Override;
-use UnitEnum;
 
 /**
  * Either a success (`Ok<T>`) or an expected failure (`Err<E>`).
@@ -19,13 +16,13 @@ use UnitEnum;
  *
  * `Ok` and `Err` are the only implementations. Both are immutable, and a method that passes a
  * result through unchanged returns the same instance. They narrow the return types declared
- * here (`never` where a method can only throw, `static` where it returns itself), so a narrowed
- * variant keeps its precise type.
+ * here in PHPDoc (`never` where a method can only throw, `static` where it returns itself), so a
+ * narrowed variant keeps its precise type for PHPStan. PHP 7.2 has no covariant return types, so
+ * the native return type stays `Result`.
  *
  * @template-covariant T
  * @template-covariant E
  *
- * @phpstan-sealed Ok|Err
  * @psalm-inheritors Ok|Err
  */
 interface Result extends JsonSerializable
@@ -51,8 +48,7 @@ interface Result extends JsonSerializable
      *
      * @return Result<U, E>
      */
-    #[NoDiscard]
-    public function map(callable $f): self;
+    public function map(callable $f): Result;
 
     /**
      * Transform the error; an `Ok` passes through.
@@ -63,8 +59,7 @@ interface Result extends JsonSerializable
      *
      * @return Result<T, F>
      */
-    #[NoDiscard]
-    public function mapErr(callable $f): self;
+    public function mapErr(callable $f): Result;
 
     /**
      * Chain a step that can fail too; an `Err` skips it.
@@ -76,8 +71,7 @@ interface Result extends JsonSerializable
      *
      * @return Result<U, E|F>
      */
-    #[NoDiscard]
-    public function andThen(callable $f): self;
+    public function andThen(callable $f): Result;
 
     /**
      * Recover from an `Err` with another step; an `Ok` passes through.
@@ -89,42 +83,44 @@ interface Result extends JsonSerializable
      *
      * @return Result<T|U, F>
      */
-    #[NoDiscard]
-    public function orElse(callable $f): self;
+    public function orElse(callable $f): Result;
 
     /**
-     * Recover from one kind of error, like a `catch` clause: an instance of a class
-     * (`NotFound::class`) or one enum case (`ConfigError::BadPort`). Any other error passes through.
+     * Recover from one kind of error, like a `catch` clause: an instance of the class or
+     * interface (`NotFound::class`). Any other error passes through.
      *
      * @template C of object
      * @template U
      * @template F
      *
-     * @param class-string<C>|(C&UnitEnum) $type
+     * @param class-string<C> $type
      * @param callable(C): Result<U, F> $f
      *
      * @return Result<T|U, E|F>
      */
-    #[NoDiscard]
-    public function catch(string|UnitEnum $type, callable $f): self;
+    public function catch(string $type, callable $f): Result;
 
     /**
      * Side effect on the value (logging, metrics); returns the same instance. The callback's
-     * return value is ignored, so any callable fits (`fn ($user) => $audit->record($user)`).
+     * return value is ignored, so any callable fits (`function ($user) use ($audit) { $audit->record($user); }`).
      *
      * @param callable(T): mixed $f
+     *
+     * @return static
      */
-    public function inspect(callable $f): static;
+    public function inspect(callable $f): Result;
 
     /**
      * Side effect on the error; returns the same instance.
      *
      * @param callable(E): mixed $f
+     *
+     * @return static
      */
-    public function inspectErr(callable $f): static;
+    public function inspectErr(callable $f): Result;
 
     /**
-     * Handle both outcomes: `$result->match(ok: fn ($value) => …, err: fn ($error) => …)`.
+     * Handle both outcomes: `$result->match(function ($value) { … }, function ($error) { … })`.
      *
      * @template A
      * @template B
@@ -134,7 +130,7 @@ interface Result extends JsonSerializable
      *
      * @return A|B
      */
-    public function match(callable $ok, callable $err): mixed;
+    public function match(callable $ok, callable $err);
 
     /**
      * The value, or throws `UnwrapError` with the error as `$cause`.
@@ -143,7 +139,7 @@ interface Result extends JsonSerializable
      *
      * @throws UnwrapError
      */
-    public function unwrap(): mixed;
+    public function unwrap();
 
     /**
      * The value, or throws `UnwrapError($message)` with the error as `$cause`.
@@ -152,7 +148,7 @@ interface Result extends JsonSerializable
      *
      * @throws UnwrapError
      */
-    public function expect(string $message): mixed;
+    public function expect(string $message);
 
     /**
      * The error, or throws `UnwrapError` with the value as `$cause`.
@@ -161,7 +157,7 @@ interface Result extends JsonSerializable
      *
      * @throws UnwrapError
      */
-    public function unwrapErr(): mixed;
+    public function unwrapErr();
 
     /**
      * The value, or `$default`.
@@ -172,7 +168,7 @@ interface Result extends JsonSerializable
      *
      * @return T|U
      */
-    public function unwrapOr(mixed $default): mixed;
+    public function unwrapOr($default);
 
     /**
      * The value, or `$f($error)`.
@@ -183,7 +179,7 @@ interface Result extends JsonSerializable
      *
      * @return T|U
      */
-    public function unwrapOrElse(callable $f): mixed;
+    public function unwrapOrElse(callable $f);
 
     /**
      * For `gen()`: `$value = yield from $result->bind();` evaluates to the value of an `Ok`,
@@ -205,6 +201,5 @@ interface Result extends JsonSerializable
      *
      * @return array{ok: true, value: T}|array{ok: false, error: E}
      */
-    #[Override]
     public function jsonSerialize(): array;
 }

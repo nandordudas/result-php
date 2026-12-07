@@ -2,9 +2,7 @@
 
 # Keep the Composer dist archive to the library itself.
 /.github            export-ignore
-/bench              export-ignore
 /docs               export-ignore
-/examples           export-ignore
 /scripts            export-ignore
 /slides             export-ignore
 /tests              export-ignore
@@ -13,8 +11,5 @@
 /AGENTS.md          export-ignore
 /CLAUDE.md          export-ignore
 /CONTRIBUTING.md    export-ignore
-/infection.json5    export-ignore
-/mago.toml          export-ignore
-/phpbench.json      export-ignore
 /phpstan.neon.dist  export-ignore
 /phpunit.xml.dist   export-ignore

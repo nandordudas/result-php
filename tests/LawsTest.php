@@ -5,13 +5,9 @@ declare(strict_types=1);
 namespace NandorDudas\Result\Tests;
 
 use Closure;
-use NandorDudas\Result\Err;
 use NandorDudas\Result\Ok;
 use NandorDudas\Result\Result;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Random\Engine\Mt19937;
-use Random\Randomizer;
 
 use function NandorDudas\Result\err;
 use function NandorDudas\Result\ok;
@@ -19,29 +15,32 @@ use function NandorDudas\Result\ok;
 /**
  * Functor and monad laws over generated values and functions (the counterpart of result-ts's
  * fast-check suite). The seed is printed on failure; set RESULT_LAWS_SEED to replay it.
+ *
+ * @covers \NandorDudas\Result\Ok::<public>
+ * @covers \NandorDudas\Result\Err::<public>
  */
-#[CoversClass(Ok::class)]
-#[CoversClass(Err::class)]
 final class LawsTest extends TestCase
 {
-    private const int RUNS = 300;
+    private const RUNS = 300;
 
-    private Randomizer $random;
+    /**
+     * @var int
+     */
+    private $seed;
 
-    private int $seed;
-
-    #[\Override]
     protected function setUp(): void
     {
         $env = getenv('RESULT_LAWS_SEED');
-        $this->seed = is_string($env) && $env !== '' ? (int) $env : random_int(0, PHP_INT_MAX);
-        $this->random = new Randomizer(new Mt19937($this->seed));
+        $this->seed = is_string($env) && $env !== '' ? (int) $env : random_int(0, mt_getrandmax());
+        mt_srand($this->seed);
     }
 
     public function testFunctorIdentity(): void
     {
         $this->forAll(function (Result $m): void {
-            static::assertEquals($m, $m->map(static fn(mixed $x): mixed => $x), $this->message());
+            static::assertEquals($m, $m->map(static function ($x) {
+                return $x;
+            }), $this->message());
         });
     }
 
@@ -53,8 +52,10 @@ final class LawsTest extends TestCase
 
             static::assertEquals(
                 $m->map($f)->map($g),
-                $m->map(static fn(mixed $x): mixed => $g($f($x))),
-                $this->message(),
+                $m->map(static function ($x) use ($g, $f) {
+                    return $g($f($x));
+                }),
+                $this->message()
             );
         });
     }
@@ -62,7 +63,6 @@ final class LawsTest extends TestCase
     public function testMonadLeftIdentity(): void
     {
         $this->forAll(function (): void {
-            // @mago-expect analysis:mixed-assignment
             $a = $this->value();
             $f = $this->resultFunction();
 
@@ -73,7 +73,9 @@ final class LawsTest extends TestCase
     public function testMonadRightIdentity(): void
     {
         $this->forAll(function (Result $m): void {
-            static::assertEquals($m, $m->andThen(static fn(mixed $x): Ok => ok($x)), $this->message());
+            static::assertEquals($m, $m->andThen(static function ($x): Ok {
+                return ok($x);
+            }), $this->message());
         });
     }
 
@@ -85,8 +87,10 @@ final class LawsTest extends TestCase
 
             static::assertEquals(
                 $m->andThen($f)->andThen($g),
-                $m->andThen(static fn(mixed $x): Result => $f($x)->andThen($g)),
-                $this->message(),
+                $m->andThen(static function ($x) use ($f, $g): Result {
+                    return $f($x)->andThen($g);
+                }),
+                $this->message()
             );
         });
     }
@@ -95,12 +99,16 @@ final class LawsTest extends TestCase
     {
         $this->forAll(function (Result $m): void {
             $f = $this->resultFunction();
-            $swap = static fn(Result $r): Result => $r->match(ok: err(...), err: ok(...));
+            $swap = static function (Result $r): Result {
+                return $r->match('NandorDudas\Result\err', 'NandorDudas\Result\ok');
+            };
 
             static::assertEquals(
                 $swap($swap($m)->andThen($f)),
-                $m->orElse(static fn(mixed $e): Result => $swap($f($e))),
-                $this->message(),
+                $m->orElse(static function ($e) use ($swap, $f): Result {
+                    return $swap($f($e));
+                }),
+                $this->message()
             );
         });
     }
@@ -120,18 +128,26 @@ final class LawsTest extends TestCase
      */
     private function anyResult(): Result
     {
-        return $this->random->getInt(0, 1) === 0 ? ok($this->value()) : err($this->value());
+        return mt_rand(0, 1) === 0 ? ok($this->value()) : err($this->value());
     }
 
-    private function value(): mixed
+    /**
+     * @return mixed
+     */
+    private function value()
     {
-        return match ($this->random->getInt(0, 4)) {
-            0 => $this->random->getInt(-1_000, 1_000),
-            1 => bin2hex($this->random->getBytes($this->random->getInt(1, 4))),
-            2 => null,
-            3 => $this->random->getInt(0, 1) === 1,
-            default => [$this->random->getInt(0, 9), 'k' => $this->random->getInt(0, 9)],
-        };
+        switch (mt_rand(0, 4)) {
+            case 0:
+                return mt_rand(-1000, 1000);
+            case 1:
+                return substr(md5((string) mt_rand()), 0, mt_rand(2, 8));
+            case 2:
+                return null;
+            case 3:
+                return mt_rand(0, 1) === 1;
+            default:
+                return [mt_rand(0, 9), 'k' => mt_rand(0, 9)];
+        }
     }
 
     /**
@@ -139,13 +155,22 @@ final class LawsTest extends TestCase
      */
     private function valueFunction(): Closure
     {
-        $salt = $this->random->getInt(0, 1_000);
+        $salt = mt_rand(0, 1000);
 
-        return match ($this->random->getInt(0, 2)) {
-            0 => static fn(mixed $x): string => $salt . '|' . json_encode($x, JSON_THROW_ON_ERROR),
-            1 => static fn(mixed $x): string => $salt . ':' . serialize($x),
-            default => static fn(): int => $salt,
-        };
+        switch (mt_rand(0, 2)) {
+            case 0:
+                return static function ($x) use ($salt): string {
+                    return $salt . '|' . (string) json_encode($x);
+                };
+            case 1:
+                return static function ($x) use ($salt): string {
+                    return $salt . ':' . serialize($x);
+                };
+            default:
+                return static function () use ($salt): int {
+                    return $salt;
+                };
+        }
     }
 
     /**
@@ -154,9 +179,11 @@ final class LawsTest extends TestCase
     private function resultFunction(): Closure
     {
         $f = $this->valueFunction();
-        $failsOn = $this->random->getInt(0, 2);
+        $failsOn = mt_rand(0, 2);
 
-        return static fn(mixed $x): Result => (crc32(serialize($x)) % 3) === $failsOn ? err($f($x)) : ok($f($x));
+        return static function ($x) use ($failsOn, $f): Result {
+            return (crc32(serialize($x)) % 3) === $failsOn ? err($f($x)) : ok($f($x));
+        };
     }
 
     private function message(): string

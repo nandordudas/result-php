@@ -5,21 +5,22 @@ declare(strict_types=1);
 namespace NandorDudas\Result\Tests;
 
 use Generator;
-use JsonException;
 use NandorDudas\Result\Err;
 use NandorDudas\Result\Exception\GeneratorError;
 use NandorDudas\Result\Ok;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\CoversFunction;
+use NandorDudas\Result\Tests\Fixtures\Json;
 use PHPUnit\Framework\TestCase;
+use UnexpectedValueException;
 
 use function NandorDudas\Result\err;
 use function NandorDudas\Result\gen;
 use function NandorDudas\Result\ok;
 
-#[CoversFunction('NandorDudas\Result\gen')]
-#[CoversClass(Ok::class)]
-#[CoversClass(Err::class)]
+/**
+ * @covers \NandorDudas\Result\gen
+ * @covers \NandorDudas\Result\Ok::<public>
+ * @covers \NandorDudas\Result\Err::<public>
+ */
 final class GenTest extends TestCase
 {
     public function testGenUnwrapsEveryOk(): void
@@ -30,7 +31,7 @@ final class GenTest extends TestCase
                 $b = yield from ok(22)->bind();
 
                 return ok($a + $b);
-            },
+            }
         );
 
         static::assertEquals(ok(42), $result);
@@ -46,7 +47,7 @@ final class GenTest extends TestCase
                 $reached = true;
 
                 return ok(0);
-            },
+            }
         );
 
         static::assertEquals(err('first'), $result);
@@ -77,7 +78,7 @@ final class GenTest extends TestCase
                 } finally {
                     $log[] = 'close';
                 }
-            },
+            }
         );
         $log[] = 'returned';
 
@@ -87,22 +88,22 @@ final class GenTest extends TestCase
 
     public function testGenDoesNotCatchExceptions(): void
     {
-        $this->expectException(JsonException::class);
+        $this->expectException(UnexpectedValueException::class);
 
-        (void) gen(static function (): Generator {
+        gen(static function (): Generator {
             $text = yield from ok('{oops')->bind();
 
-            return ok(json_decode($text, flags: JSON_THROW_ON_ERROR));
+            return ok(Json::decode($text));
         });
     }
 
     public function testGenRejectsAPlainYield(): void
     {
         $this->expectException(GeneratorError::class);
-        $this->expectExceptionMessageIs('gen(): yield only through yield from $result->bind()');
+        $this->expectExceptionMessage('gen(): yield only through yield from $result->bind()');
 
         /** @phpstan-ignore argument.type, argument.templateType (deliberate misuse) */
-        (void) gen(static function (): Generator {
+        gen(static function (): Generator {
             yield ok(1);
 
             return ok(2);

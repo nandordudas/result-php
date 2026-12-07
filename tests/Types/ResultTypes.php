@@ -3,17 +3,20 @@
 declare(strict_types=1);
 
 // Compile-time tests: PHPStan checks every assertType() here (`composer analyze`).
-// PHPUnit and Mago's analyzer skip this folder; nothing in it runs.
+// PHPUnit skips this folder; nothing in it runs.
 
 namespace NandorDudas\Result\Tests\Types;
 
 use Exception;
 use Generator;
-use JsonException;
 use NandorDudas\Result\Result;
+use NandorDudas\Result\Tests\Fixtures\BadPort;
 use NandorDudas\Result\Tests\Fixtures\Config;
 use NandorDudas\Result\Tests\Fixtures\ConfigError;
+use NandorDudas\Result\Tests\Fixtures\InvalidJson;
+use NandorDudas\Result\Tests\Fixtures\Json;
 use NandorDudas\Result\Tests\Fixtures\NotFound;
+use UnexpectedValueException;
 
 use function NandorDudas\Result\all;
 use function NandorDudas\Result\assert_ok;
@@ -30,11 +33,19 @@ use function PHPStan\Testing\assertType;
 function parse_config(string $text): Result
 {
     return try_catch(
-        static fn(): array => (array) json_decode($text, associative: true, flags: JSON_THROW_ON_ERROR),
-        static fn(Exception $e): ConfigError => $e instanceof JsonException ? ConfigError::InvalidJson : throw $e,
-    )->andThen(static fn(array $data): Result => is_int($data['port'] ?? null)
-        ? ok(new Config($data['port']))
-        : err(ConfigError::BadPort));
+        static function () use ($text): array {
+            return (array) Json::decode($text, true);
+        },
+        static function (Exception $e): InvalidJson {
+            if ($e instanceof UnexpectedValueException) {
+                return new InvalidJson();
+            }
+
+            throw $e;
+        }
+    )->andThen(static function (array $data): Result {
+        return is_int($data['port'] ?? null) ? ok(new Config($data['port'])) : err(new BadPort());
+    });
 }
 
 /**
@@ -50,10 +61,7 @@ function constructors(): void
     assertType('NandorDudas\Result\Ok<int>', ok(1));
     assertType('NandorDudas\Result\Ok<null>', ok());
     assertType('NandorDudas\Result\Err<string>', err('boom'));
-    assertType(
-        'NandorDudas\Result\Err<NandorDudas\Result\Tests\Fixtures\ConfigError::BadPort>',
-        err(ConfigError::BadPort),
-    );
+    assertType('NandorDudas\Result\Err<NandorDudas\Result\Tests\Fixtures\BadPort>', err(new BadPort()));
 }
 
 function narrowing(): void
@@ -61,17 +69,20 @@ function narrowing(): void
     $config = parse_config('{}');
     assertType(
         'NandorDudas\Result\Result<NandorDudas\Result\Tests\Fixtures\Config, NandorDudas\Result\Tests\Fixtures\ConfigError>',
-        $config,
+        $config
     );
-
-    if ($config->isOk()) {
-        assertType('NandorDudas\Result\Tests\Fixtures\Config', $config->value);
-    }
 
     if ($config->isErr()) {
         assertType('NandorDudas\Result\Err<NandorDudas\Result\Tests\Fixtures\ConfigError>', $config);
         assertType('NandorDudas\Result\Tests\Fixtures\ConfigError', $config->error);
+
+        return;
     }
+
+    // PHPStan 1.x has no sealed interfaces: once an if without else leaves `Ok|Err`, a second
+    // isOk()/isErr() check does not narrow it. Return early (as here) or use else.
+    assertType('NandorDudas\Result\Ok<NandorDudas\Result\Tests\Fixtures\Config>', $config);
+    assertType('NandorDudas\Result\Tests\Fixtures\Config', $config->value);
 }
 
 function asserting(): void
@@ -88,18 +99,18 @@ function transforming(): void
 
     assertType(
         'NandorDudas\Result\Result<int, NandorDudas\Result\Tests\Fixtures\ConfigError>',
-        $config->map(static fn(Config $c): int => $c->port),
+        $config->map(static function (Config $c): int { return $c->port; })
     );
     assertType(
-        'NandorDudas\Result\Result<NandorDudas\Result\Tests\Fixtures\Config, string>',
-        $config->mapErr(static fn(ConfigError $e): string => $e->name),
+        'NandorDudas\Result\Result<NandorDudas\Result\Tests\Fixtures\Config, class-string<NandorDudas\Result\Tests\Fixtures\ConfigError>>',
+        $config->mapErr(static function (ConfigError $e): string { return get_class($e); })
     );
     assertType(
         'NandorDudas\Result\Result<int, NandorDudas\Result\Tests\Fixtures\ConfigError|NandorDudas\Result\Tests\Fixtures\NotFound>',
-        $config->andThen(static fn(Config $c): Result => find_user_id((string) $c->port)),
+        $config->andThen(static function (Config $c): Result { return find_user_id((string) $c->port); })
     );
     assertType('NandorDudas\Result\Result<int|NandorDudas\Result\Tests\Fixtures\Config, never>', $config->orElse(
-        static fn(): Result => ok(3000),
+        static function (): Result { return ok(3000); }
     ));
 }
 
@@ -107,12 +118,12 @@ function handling(): void
 {
     $config = parse_config('{}');
 
-    assertType("'BadPort'|'InvalidJson'|int", $config->match(
-        ok: static fn(Config $c): int => $c->port,
-        err: static fn(ConfigError $e): string => $e->name,
+    assertType('class-string<NandorDudas\Result\Tests\Fixtures\ConfigError>|int', $config->match(
+        static function (Config $c): int { return $c->port; },
+        static function (ConfigError $e): string { return get_class($e); }
     ));
-    assertType('int', $config->map(static fn(Config $c): int => $c->port)->unwrapOr(3000));
-    assertType('int|null', $config->map(static fn(Config $c): int => $c->port)->unwrapOr(null));
+    assertType('int', $config->map(static function (Config $c): int { return $c->port; })->unwrapOr(3000));
+    assertType('int|null', $config->map(static function (Config $c): int { return $c->port; })->unwrapOr(null));
     assertType('NandorDudas\Result\Tests\Fixtures\Config', $config->unwrap());
     assertType('NandorDudas\Result\Tests\Fixtures\ConfigError', $config->unwrapErr());
 }
@@ -121,14 +132,14 @@ function catching_tags(): void
 {
     $config = parse_config('{}');
 
-    $recovered = $config->catch(ConfigError::BadPort, static function (ConfigError $e): Result {
-        assertType('NandorDudas\Result\Tests\Fixtures\ConfigError::BadPort', $e);
+    $recovered = $config->catch(BadPort::class, static function (BadPort $e): Result {
+        assertType('NandorDudas\Result\Tests\Fixtures\BadPort', $e);
 
         return ok(new Config(3000));
     });
     assertType(
         'NandorDudas\Result\Result<NandorDudas\Result\Tests\Fixtures\Config, NandorDudas\Result\Tests\Fixtures\ConfigError>',
-        $recovered,
+        $recovered
     );
 
     $found = find_user_id('')->catch(NotFound::class, static function (NotFound $e): Result {
@@ -152,7 +163,7 @@ function generators(): void
 
     assertType(
         'NandorDudas\Result\Result<int, NandorDudas\Result\Tests\Fixtures\ConfigError|NandorDudas\Result\Tests\Fixtures\NotFound>',
-        $result,
+        $result
     );
 }
 
@@ -167,10 +178,10 @@ function collections(): void
  */
 function interop(array $json): void
 {
-    assertType('NandorDudas\Result\Result<int, Exception>', try_catch(static fn(): int => 1));
+    assertType('NandorDudas\Result\Result<int, Exception>', try_catch(static function (): int { return 1; }));
     assertType('NandorDudas\Result\Result<int, string>', try_catch(
-        static fn(): int => 1,
-        static fn(Exception $e): string => $e->getMessage(),
+        static function (): int { return 1; },
+        static function (Exception $e): string { return $e->getMessage(); }
     ));
     assertType('NandorDudas\Result\Result<int, string>', from_array($json));
 }
@@ -178,19 +189,19 @@ function interop(array $json): void
 function narrowed_variants(): void
 {
     // Ok and Err narrow the interface's return types, so a known variant keeps its type.
-    assertType('NandorDudas\Result\Ok<decimal-int-string>', ok(1)->map(static fn(int $n): string => (string) $n));
-    assertType('NandorDudas\Result\Ok<int>', ok(1)->mapErr(static fn(mixed $e): string => 'x'));
-    assertType('NandorDudas\Result\Ok<int>', ok(1)->orElse(static fn(mixed $e): Result => ok(2)));
-    assertType('NandorDudas\Result\Err<string>', err('e')->map(static fn(mixed $v): int => 1));
-    assertType('NandorDudas\Result\Err<int<0, max>>', err('e')->mapErr(static fn(string $e): int => strlen($e)));
-    assertType('NandorDudas\Result\Err<string>', err('e')->andThen(static fn(mixed $v): Result => ok(1)));
+    assertType('NandorDudas\Result\Ok<lowercase-string&numeric-string&uppercase-string>', ok(1)->map(static function (int $n): string { return (string) $n; }));
+    assertType('NandorDudas\Result\Ok<int>', ok(1)->mapErr(static function ($e): string { return 'x'; }));
+    assertType('NandorDudas\Result\Ok<int>', ok(1)->orElse(static function ($e): Result { return ok(2); }));
+    assertType('NandorDudas\Result\Err<string>', err('e')->map(static function ($v): int { return 1; }));
+    assertType('NandorDudas\Result\Err<int<0, max>>', err('e')->mapErr(static function (string $e): int { return strlen($e); }));
+    assertType('NandorDudas\Result\Err<string>', err('e')->andThen(static function ($v): Result { return ok(1); }));
     assertType('int', ok(1)->unwrap());
     assertType('int', ok(1)->unwrapOr('fallback'));
     assertType("'fallback'", err('e')->unwrapOr('fallback'));
     assertType('string', err('e')->unwrapErr());
 
     // A side-effect callback's return value is ignored, so one that returns a value is accepted.
-    assertType('NandorDudas\Result\Ok<int>', ok(1)->inspect(static fn(int $n): int => $n));
+    assertType('NandorDudas\Result\Ok<int>', ok(1)->inspect(static function (int $n): int { return $n; }));
 }
 
 function arrays(): void
