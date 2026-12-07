@@ -52,6 +52,10 @@ Run `composer fmt` before checking.
 - The home page's magic-move steps are `docs/.vitepress/theme/magic-move/*.php` (first line: `// caption`). They're tokenized at build time by `magic-move.data.ts` and aren't executed, so keep them consistent with `examples/parse-config.php`.
 - `.github/workflows/docs.yml` builds on pushes to `main` that touch `docs/`, `examples/` or `slides/` and deploys to https://nandordudas.github.io/result-php/. `pnpm build` fails on dead links.
 
+## Agent skill (`skills/result-php`)
+
+- Ships in the Composer archive (not `export-ignore`d) and is linked into `.claude/skills/` for this repo. Keep `SKILL.md` and `references/` in sync with API changes, and run any changed code sample through PHPStan and Mago against the library before committing.
+
 ## Slides (`slides/`, Slidev)
 
 - Another separate Node project (`cd slides && pnpm install && pnpm dev`). `pnpm build` writes into `docs/.vitepress/dist/slides/`, so it runs after the docs build, and the deck is published at https://nandordudas.github.io/result-php/slides/.

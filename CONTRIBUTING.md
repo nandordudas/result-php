@@ -51,4 +51,4 @@ git push origin v1.0.0
 
 - `composer check` and `composer mutation` pass.
 - Conventional commit messages (`feat:`, `fix:`, `docs:` …). Release notes are generated from them.
-- API changes update `docs/reference/api.md`, the guide pages and, where it applies, an example in `examples/`.
+- API changes update `docs/reference/api.md`, the guide pages, the agent skill (`skills/result-php`) and, where it applies, an example in `examples/`.

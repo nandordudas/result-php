@@ -13,7 +13,8 @@
         "phpstan",
         "mago",
         "nodiscard",
-        "tagged-errors"
+        "tagged-errors",
+        "agent-skills"
     ],
     "authors": [
         {
