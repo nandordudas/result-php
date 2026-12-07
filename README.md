@@ -1,151 +1,121 @@
-# result-php
+# result-php (PHP 7.2 port)
 
-[![CI](https://github.com/nandordudas/result-php/actions/workflows/ci.yml/badge.svg)](https://github.com/nandordudas/result-php/actions/workflows/ci.yml)
-[![Packagist](https://img.shields.io/packagist/v/nandordudas/result-php?color=10b981)](https://packagist.org/packages/nandordudas/result-php)
-[![PHP](https://img.shields.io/packagist/dependency-v/nandordudas/result-php/php)](./composer.json)
-[![license](https://img.shields.io/github/license/nandordudas/result-php)](./LICENSE)
-[![docs](https://img.shields.io/badge/docs-nandordudas.github.io%2Fresult--php-7c3aed)](https://nandordudas.github.io/result-php/)
+Typed `Result<T, E>` for PHP 7.2. This branch (`php-7.2`) is a port of
+[result-php](https://github.com/nandordudas/result-php) for PHP 8.5, kept for code bases that
+can't upgrade yet. Same namespace, same functions and methods; the
+[documentation](https://nandordudas.github.io/result-php/) describes the 8.5 version, and the
+differences are listed below.
 
-**[Documentation →](https://nandordudas.github.io/result-php/)** guide and API reference.
-
-Typed `Result<T, E>` for PHP 8.5. The PHP counterpart of [result-ts](https://github.com/nandordudas/result-ts).
-
-Errors appear in signatures (`@return Result<Config, ConfigError>`), so PHPStan and Mago make callers handle them. With generators, the code reads like straight-line PHP.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/result-flow-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./docs/result-flow-light.svg">
-  <img alt="How a value becomes a handled Result: throwing code goes through try_catch() and your own functions return ok() or err(); both produce Result&lt;T, E&gt;, which flows through combinators or gen() (running finally blocks on early exit) to handling with match, catch and unwrapOr, or crosses a JSON / queue boundary as an array." src="./docs/result-flow-light.svg" width="574">
-</picture>
-
-Expected failures travel as typed `Err` values; defects keep throwing. Diagram source: [`docs/diagrams/result-flow.architecture.json`](./docs/diagrams/result-flow.architecture.json) (made with [archify](https://github.com/tt-a1i/archify)).
-
-- `Result` is a sealed interface with two `final readonly` implementations, `Ok` and `Err`. Methods work on a `Result` without narrowing, and `isOk()` / `isErr()` narrow it for the analyzers.
-- `gen()` provides do-notation: `$x = yield from $result->bind();` returns the value, or exits early with the `Err` like Rust's `?`. On early exit the generator is destroyed first, so its `finally` blocks run.
-- Typed errors use what PHP already has: an enum case (`ConfigError::BadPort`) or an error class (`NotFound`). `catch()` handles one of them like a `catch` clause; native `match` handles the rest.
-- Transformations carry `#[\NoDiscard]`: discarding `$result->map(…)` is a runtime warning and a static error. Use `(void)` when you mean it.
-- Expected failures become `Err`. Defects keep throwing: `try_catch()` catches only `\Exception`, never `\Error`, and nothing else catches at all.
-- `Ok` and `Err` narrow the interface's return types: `never` where a method only throws, `static` where it returns itself. A known variant keeps its precise type.
-- Generics for PHPStan (level max) and Mago, checked by compile-time type tests. Coverage is 100% and the MSI is 100%. The functor and monad laws are property-tested.
-- There are no runtime dependencies.
+Expected failures travel as typed `Err` values; defects keep throwing. Errors appear in
+signatures (`@return Result<Config, ConfigError>`), so PHPStan makes callers handle them.
 
 ## Install
 
-```sh
-composer require nandordudas/result-php
+The port is not on Packagist. Add the repository and require the branch:
+
+```json
+{
+    "repositories": [
+        {"type": "vcs", "url": "https://github.com/nandordudas/result-php"}
+    ],
+    "require": {
+        "nandordudas/result-php": "dev-php-7.2"
+    }
+}
 ```
 
-Requires PHP ≥ 8.5: `#[\NoDiscard]` and the `(void)` cast are 8.5 features.
+Requires PHP ^7.2. For the type checks, use PHPStan 1.12 with bleeding edge (see
+[Static analysis](#static-analysis)).
 
 ## Example
 
 ```php
 use NandorDudas\Result\Result;
-use function NandorDudas\Result\{err, ok, try_catch};
 
-enum ConfigError
+use function NandorDudas\Result\err;
+use function NandorDudas\Result\gen;
+use function NandorDudas\Result\ok;
+
+interface ConfigError {}
+final class InvalidJson implements ConfigError {}
+final class BadPort implements ConfigError {}
+
+/**
+ * @return Result<array<mixed>, InvalidJson>
+ */
+function decode(string $json): Result
 {
-    case InvalidJson;
-    case MissingPort;
-    case PortOutOfRange;
+    $data = json_decode($json, true);
+
+    return json_last_error() === JSON_ERROR_NONE && is_array($data) ? ok($data) : err(new InvalidJson());
 }
 
-/** @return Result<Config, ConfigError> */
-function parse_config(string $text): Result
+/**
+ * @param array<mixed> $data
+ *
+ * @return Result<int, BadPort>
+ */
+function port(array $data): Result
 {
-    return try_catch(
-        static fn(): mixed => json_decode($text, associative: true, flags: JSON_THROW_ON_ERROR),
-        static fn(Exception $e): ConfigError => $e instanceof JsonException ? ConfigError::InvalidJson : throw $e,
-    )
-        ->andThen(static fn(mixed $data): Result => is_array($data) && is_int($data['port'] ?? null)
-            ? ok($data['port'])
-            : err(ConfigError::MissingPort))
-        ->andThen(static fn(int $port): Result => $port >= 1 && $port <= 65_535
-            ? ok(new Config($port))
-            : err(ConfigError::PortOutOfRange));
+    $port = $data['port'] ?? null;
+
+    return is_int($port) && $port > 0 && $port < 65536 ? ok($port) : err(new BadPort());
 }
 
-echo parse_config($text)
-    ->catch(ConfigError::MissingPort, static fn(): Result => ok(new Config(3000)))
-    ->match(
-        ok: static fn(Config $config): string => "listening on {$config->port}",
-        err: static fn(ConfigError $error): string => "invalid config: {$error->name}",
-    );
-```
-
-### Generators
-
-```php
-use function NandorDudas\Result\{gen, ok};
-
-/** @return Result<string, AccountNotFound|InsufficientFunds> */
-function transfer(Bank $bank, string $from, string $to, int $amount): Result
+/**
+ * @return Result<int, ConfigError>
+ */
+function parse_port(string $json): Result
 {
-    return gen(
-        /** @return Generator<int, Err<AccountNotFound|InsufficientFunds>, mixed, Ok<string>> */
-        static function () use ($bank, $from, $to, $amount): Generator {
-            $source = yield from $bank->balance($from)->bind();    // Err → gen() returns it
-            $target = yield from $bank->balance($to)->bind();
-            $remaining = yield from debit($source, $amount)->bind();
+    return gen(static function () use ($json) {
+        $data = yield from decode($json)->bind();
+        $port = yield from port($data)->bind();
 
-            $bank->balances[$from] = $remaining;
-            $bank->balances[$to] = $target + $amount;
-
-            return ok("sent {$amount}");
-        },
-    );
+        return ok($port);
+    });
 }
+
+$port = parse_port('{"port": 0}')
+    ->catch(BadPort::class, static function (): Result {
+        return ok(8080);
+    })
+    ->unwrapOr(3000);
 ```
 
-PHPStan infers the generator's types from its body. Mago needs the `@return` docblock on the closure.
+## Differences from the PHP 8.5 version
 
-Both examples run in CI: [`examples/`](./examples) (`php examples/transfer.php`).
+| 8.5 | 7.2 port |
+|---|---|
+| `final readonly class Ok/Err` | `final class` with `@readonly` public `$value` / `$error` (PHPStan bleeding edge rejects writes; PHP doesn't) |
+| `#[\NoDiscard]` on every transformation | nothing: a discarded `$result->map(…)` is silently lost, so always assign or return a `Result` |
+| enum cases as errors, `catch(ConfigError::BadPort, …)` | an interface per error family and a `final class` per case; `catch()` takes a class or interface name |
+| native `never` / `static` / `mixed` return types | native `Result` or none; `@return never` / `@return static` in PHPDoc keep the narrowed types for PHPStan |
+| `@phpstan-sealed Ok\|Err`, so any `isOk()` / `isErr()` narrows | PHPStan 1.x has no sealed interfaces: after an `if` without `else` leaves `Ok\|Err`, a second check doesn't narrow. Return early or use `else` |
+| `match(ok: fn …, err: fn …)` | positional closures: `match(function ($v) { … }, function ($e) { … })` |
+| PHPStan 2 + Mago | PHPStan 1.12 only |
 
-## API at a glance
+## Static analysis
 
-| | |
-| --- | --- |
-| Create | `ok($value)`, `err($error)`, `try_catch($f, $onThrow)`, `from_array($array)` |
-| Check | `isOk()`, `isErr()`, `assert_ok($r)`, `assert_err($r)`, `is_result_array($x)` |
-| Transform | `map`, `mapErr`, `andThen`, `orElse`, `catch` |
-| Side effects | `inspect`, `inspectErr` |
-| Handle | `match(ok:, err:)`, `unwrapOr`, `unwrapOrElse`, `unwrap`, `expect`, `unwrapErr` |
-| Combine | `gen($generator)`, `all($results)` |
-| Serialize | `toArray()`, `json_encode($result)`: `{"ok":true,"value":…}` / `{"ok":false,"error":…}` |
-| Throws | `Exception\UnwrapError`, `Exception\GeneratorError` (`\Error`: defects), `Exception\InvalidArgumentException`; all implement `Exception\ResultException` |
+```neon
+includes:
+    - phar://phpstan.phar/conf/bleedingEdge.neon
 
-Everything lives in the `NandorDudas\Result` namespace. The helpers are namespaced functions (`use function NandorDudas\Result\ok;`). Full reference: [`docs/reference/api.md`](https://nandordudas.github.io/result-php/reference/api).
-
-## Agent skill
-
-The package ships an agent skill (`skills/result-php`) that teaches coding agents (Claude Code, Cursor, Codex, OpenCode, GitHub Copilot) to apply the library: expected failures vs. defects, enum and class errors, `gen()` with cleanup, boundaries, migration from `try` / `catch`, and a review checklist.
-
-```sh
-npx skills add nandordudas/result-php
+parameters:
+    level: max
 ```
 
-More: [AI agent skill](https://nandordudas.github.io/result-php/guide/agent-skill).
-
-## Documentation
-
-- [Getting started](https://nandordudas.github.io/result-php/guide/getting-started)
-- [Why Result](https://nandordudas.github.io/result-php/guide/why): expected failures vs. defects
-- [Errors: enums and classes](https://nandordudas.github.io/result-php/guide/errors)
-- [Generators](https://nandordudas.github.io/result-php/guide/generators)
-- [Interop: exceptions, JSON, collections](https://nandordudas.github.io/result-php/guide/interop)
-- [Static analysis: PHPStan and Mago](https://nandordudas.github.io/result-php/guide/static-analysis)
-- [Coming from result-ts](https://nandordudas.github.io/result-php/guide/from-result-ts)
-- [API reference](https://nandordudas.github.io/result-php/reference/api)
+Bleeding edge is what enforces the `@readonly` properties. The generics (`@template`,
+`@phpstan-assert-if-true`) work at any level.
 
 ## Development
 
 ```sh
 composer install
-composer check      # validate → mago format --check → mago lint → mago analyze + PHPStan max → PHPUnit (100% coverage gate)
-composer mutation   # Infection, 100% MSI required
+composer check   # validate, PHPStan (level max), PHPUnit with 100% line and method coverage of src/
 ```
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md).
+The tests run on PHP 7.2 with PHPUnit 8.5. `tests/Types/ResultTypes.php` holds compile-time
+`assertType()` checks that only PHPStan runs.
 
 ## License
 
