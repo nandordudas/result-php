@@ -10,7 +10,7 @@
       "url": "https://github.com/nandordudas/result-php.git",
       "provider": "github",
       "link_mode": "web",
-      "revision": "fa8f09c39067bba8de549c57f46319c937d984cf"
+      "revision": "37b153d209eab7d16499d7a030d35238e6bd2606"
     },
     "legend": {
       "entries": {
@@ -111,12 +111,12 @@
       "id": "compose",
       "type": "backend",
       "label": "Combinators",
-      "sublabel": "map · andThen · all()",
+      "sublabel": "map · andThen · ensure · all()",
       "sources": [
         {
           "path": "src/Result.php",
           "line": 55,
-          "end_line": 80
+          "end_line": 94
         },
         {
           "path": "src/functions.php",
@@ -153,8 +153,8 @@
         },
         {
           "path": "examples/pdo-transaction.php",
-          "line": 36,
-          "end_line": 53
+          "line": 35,
+          "end_line": 52
         }
       ]
     },
@@ -162,23 +162,23 @@
       "id": "handle",
       "type": "frontend",
       "label": "Handle",
-      "sublabel": "match · catch · unwrapOr",
-      "explanation": "match() handles both outcomes; catch() recovers one enum case or class and removes it from the error type.",
+      "sublabel": "match · catch · unwrapOr · partition()",
+      "explanation": "match() handles both outcomes; catch() recovers one enum case or class (the static type keeps it in E); partition() splits many results into values and errors.",
       "sources": [
         {
           "path": "src/Result.php",
-          "line": 137,
-          "end_line": 137
+          "line": 151,
+          "end_line": 151
         },
         {
           "path": "src/Result.php",
-          "line": 109,
-          "end_line": 109
+          "line": 123,
+          "end_line": 123
         },
         {
-          "path": "src/Result.php",
-          "line": 175,
-          "end_line": 175
+          "path": "src/functions.php",
+          "line": 148,
+          "end_line": 149
         }
       ]
     },
@@ -190,13 +190,13 @@
       "sources": [
         {
           "path": "src/Result.php",
-          "line": 209,
-          "end_line": 209
+          "line": 223,
+          "end_line": 223
         },
         {
           "path": "src/functions.php",
-          "line": 180,
-          "end_line": 212
+          "line": 209,
+          "end_line": 241
         }
       ]
     }

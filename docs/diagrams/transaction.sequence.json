@@ -10,7 +10,7 @@
       "url": "https://github.com/nandordudas/result-php.git",
       "provider": "github",
       "link_mode": "web",
-      "revision": "fa8f09c39067bba8de549c57f46319c937d984cf"
+      "revision": "37b153d209eab7d16499d7a030d35238e6bd2606"
     },
     "legend": {
       "entries": {
@@ -38,8 +38,8 @@
       "sources": [
         {
           "path": "examples/pdo-transaction.php",
-          "line": 143,
-          "end_line": 157
+          "line": 142,
+          "end_line": 156
         }
       ]
     },
@@ -51,8 +51,8 @@
       "sources": [
         {
           "path": "examples/pdo-transaction.php",
-          "line": 102,
-          "end_line": 121
+          "line": 101,
+          "end_line": 120
         }
       ]
     },
@@ -65,8 +65,8 @@
       "sources": [
         {
           "path": "examples/pdo-transaction.php",
-          "line": 36,
-          "end_line": 53
+          "line": 35,
+          "end_line": 52
         }
       ]
     },
@@ -79,8 +79,8 @@
       "sources": [
         {
           "path": "examples/pdo-transaction.php",
-          "line": 104,
-          "end_line": 120
+          "line": 103,
+          "end_line": 119
         }
       ]
     },
@@ -92,13 +92,13 @@
       "sources": [
         {
           "path": "examples/pdo-transaction.php",
-          "line": 123,
-          "end_line": 126
+          "line": 122,
+          "end_line": 125
         },
         {
           "path": "examples/pdo-transaction.php",
-          "line": 76,
-          "end_line": 88
+          "line": 75,
+          "end_line": 87
         }
       ]
     }

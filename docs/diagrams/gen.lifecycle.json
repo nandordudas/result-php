@@ -10,7 +10,7 @@
       "url": "https://github.com/nandordudas/result-php.git",
       "provider": "github",
       "link_mode": "web",
-      "revision": "fa8f09c39067bba8de549c57f46319c937d984cf"
+      "revision": "37b153d209eab7d16499d7a030d35238e6bd2606"
     }
   },
   "mainPath": [
@@ -42,13 +42,13 @@
       "sources": [
         {
           "path": "src/Ok.php",
-          "line": 178,
-          "end_line": 183
+          "line": 193,
+          "end_line": 198
         },
         {
           "path": "src/Err.php",
-          "line": 199,
-          "end_line": 204
+          "line": 206,
+          "end_line": 211
         }
       ]
     },
@@ -101,8 +101,8 @@
       "sources": [
         {
           "path": "docs/guide/generators.md",
-          "line": 34,
-          "end_line": 34
+          "line": 36,
+          "end_line": 36
         }
       ]
     },
