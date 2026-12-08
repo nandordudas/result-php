@@ -80,6 +80,20 @@ interface Result extends JsonSerializable
     public function andThen(callable $f): self;
 
     /**
+     * Keep the value only if it passes a check: `Err($error($value))` when `$predicate` returns
+     * `false`. An `Err` skips both callbacks.
+     *
+     * @template F
+     *
+     * @param callable(T): bool $predicate
+     * @param callable(T): F $error
+     *
+     * @return Result<T, E|F>
+     */
+    #[NoDiscard]
+    public function ensure(callable $predicate, callable $error): self;
+
+    /**
      * Recover from an `Err` with another step; an `Ok` passes through.
      *
      * @template U
