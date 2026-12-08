@@ -14,6 +14,7 @@ use RuntimeException;
 
 use function NandorDudas\Result\err;
 use function NandorDudas\Result\ok;
+use function NandorDudas\Result\partition;
 use function NandorDudas\Result\try_catch;
 
 require_once __DIR__ . '/../vendor/autoload.php';
@@ -93,16 +94,9 @@ function validate_signup(array $input): Result
         return ok(new Signup($email->value, $password->value, $age->value));
     }
 
-    $errors = [];
-    foreach ([$email, $password, $age] as $field) {
-        if ($field->isOk()) {
-            continue;
-        }
+    [, $errors] = partition([$email, $password, $age]);
 
-        $errors[] = $field->error;
-    }
-
-    return err(new InvalidFields($errors));
+    return err(new InvalidFields(array_values($errors)));
 }
 
 // #endregion validation
