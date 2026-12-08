@@ -574,12 +574,7 @@ final class CachedDatabase implements DatabaseInterface
     #[\NoDiscard('an Err rolled the transaction back')]
     public function transaction(callable $work): Result
     {
-        $result = $this->database->transaction($work);
-        if ($result->isOk()) {
-            $this->invalidate();
-        }
-
-        return $result;
+        return $this->database->transaction($work)->inspect($this->invalidate(...));
     }
 
     /**
@@ -670,7 +665,7 @@ function register(DatabaseInterface $db, string $name, string $email): Result
         $id = $tx->lastInsertId();
         $logged = $tx->execute('INSERT INTO audit (event) VALUES (?)', ["registered {$id}"]);
 
-        return $logged->isErr() ? $logged : ok($id);
+        return $logged->map(static fn(): string => $id);
     });
 }
 
