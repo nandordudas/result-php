@@ -4,7 +4,7 @@ A layered signup flow: **validation → service → HTTP controller**. Each laye
 
 ## Highlights
 
-- Validators return `Result<T, InvalidField>`. `validate_signup()` runs all three and collects **every** invalid field into one `InvalidFields` error, the way a form wants them.
+- Validators return `Result<T, InvalidField>`. `validate_signup()` runs all three and collects **every** invalid field into one `InvalidFields` error with `partition()`, the way a form wants them. The `isOk() && …` check comes first because it keeps each field's own type; `partition()`'s values would widen to `string|int`. Its errors keep their keys, hence `array_values()`.
 - The service returns early with `if ($r->isErr()) { return $r; }`. Use `isErr()`, not `instanceof Err`: the method narrows to `Ok<T>` and keeps `->value` typed (see [Static analysis](../guide/static-analysis.md)).
 - Repository failures are exceptions from the database layer. `try_catch(…, unavailable(...))` turns a `RuntimeException` into an `Unavailable` error and rethrows anything else.
 - The error type, `InvalidFields|EmailTaken|Unavailable`, is in the signature. The controller's `match (true)` covers each class, and PHPStan reports an arm that's missing.

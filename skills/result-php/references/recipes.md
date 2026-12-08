@@ -129,14 +129,9 @@ function validate_signup(array $input): Result
         return ok(new Signup($email->value, $password->value));
     }
 
-    $errors = [];
-    foreach ([$email, $password] as $field) {
-        if ($field->isErr()) {
-            $errors[] = $field->error;
-        }
-    }
+    [, $errors] = partition([$email, $password]); // array<int, InvalidField>, keys kept
 
-    return err(new InvalidFields($errors));
+    return err(new InvalidFields(array_values($errors)));
 }
 
 function signup_handler(UserRepository $users, array $body): HttpResponse
@@ -152,7 +147,7 @@ function signup_handler(UserRepository $users, array $body): HttpResponse
 }
 ```
 
-`all()` stops at the first `Err`: use it when one failure is enough, the loop above when the user needs every field.
+`all()` stops at the first `Err`: use it when one failure is enough, `partition()` when the user needs every field. The `isOk() && …` check comes first because `partition()`'s values widen to a union when the fields have different types; the narrowed variables keep theirs.
 
 ## Queues, caches, worker processes: Results as JSON
 
