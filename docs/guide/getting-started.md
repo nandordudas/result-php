@@ -53,9 +53,34 @@ echo $result->match(
 );
 ```
 
+## Chaining steps
+
+PHP has no `?` operator, so there are three ways to pass an `Err` up. Pick by the shape of the code:
+
+- **One or two steps**: chain them. `andThen` runs a step that can fail, `map` transforms the value, and `ensure` turns a value that fails a check into an `Err`:
+
+  ```php
+  return find_user_id($name)
+      ->ensure(static fn(int $id): bool => $id > 0, static fn(int $id): NotFound => new NotFound("no user #{$id}"))
+      ->map(static fn(int $id): string => "user #{$id}");
+  ```
+
+- **A step that needs a value from two steps back, or code between steps**: return early. A narrowed `Err<E>` is a `Result<never, E>`, so it fits any success type:
+
+  ```php
+  $user = find_user($id);
+  if ($user->isErr()) {
+      return $user;
+  }
+  ```
+
+- **Three or more dependent steps, or cleanup on every exit**: [`gen()`](./generators.md).
+
+To keep the value of a step that only has to succeed, `map` it away instead of rebuilding an `Ok`: `$logged->map(fn () => $id)`, not `$logged->isErr() ? $logged : ok($id)`.
+
 ## A complete example
 
-Wrap throwing code with `try_catch`, chain the steps that can fail, recover from one error with `catch`, and handle both outcomes:
+Wrap throwing code with `try_catch`, chain the steps that can fail, check a value with `ensure`, recover from one error with `catch`, and handle both outcomes:
 
 <<< @/../examples/parse-config.php#parse
 
