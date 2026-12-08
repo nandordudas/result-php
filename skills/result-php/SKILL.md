@@ -42,6 +42,7 @@ use function NandorDudas\Result\{all, err, gen, ok, try_catch};
 2. **Declare both types in the docblock**: native return type `Result`, generics in `@return Result<User, NotFound|Forbidden>`. Both PHPStan and Mago check them.
 3. **Compose:**
    - 1–2 steps → `->andThen(…)`, `->map(…)`, `->mapErr(…)`.
+   - Check a value → `->ensure(fn (int $p) => $p <= 65_535, fn () => ConfigError::PortOutOfRange)`, not an `andThen` with a `cond ? ok($x) : err(…)` ternary. The error callback gets the value (`fn (int $p) => new PortOutOfRange($p)`) and runs only on failure.
    - Early return → `if ($r->isErr()) { return $r; }`. The narrowed `Err<E>` is a `Result<never, E>`, so returning it typechecks for any success type.
    - 3+ dependent steps, or cleanup on every exit → `gen()`:
 
@@ -57,7 +58,7 @@ use function NandorDudas\Result\{all, err, gen, ok, try_catch};
      ```
 
    - Independent results → `all([…])` or `all(['a' => …, 'b' => …])`: keys kept, first `Err` wins and reading stops there.
-   - Every failure at once (forms) → run each validator, then collect the `error`s of the `Err`s into one error class (see recipes).
+   - Every failure at once (forms) → `[$values, $errors] = partition([…])`: reads every result, keys kept on both sides. Wrap `$errors` in one error class (see recipes).
 4. **Wrap throwing code once, at the edge**: `try_catch($f, $onThrow)`. Map known exceptions to error types and rethrow the rest: `static fn(Exception $e): Timeout => $e instanceof TimeoutException ? new Timeout($url) : throw $e`. Inside your own code, return `err(…)` directly.
 5. **Cleanup**: `try { … } finally { … }` inside the `gen()` body. On an `Err`, `gen()` destroys the generator and PHP runs the pending `finally` blocks before `gen()` returns.
 

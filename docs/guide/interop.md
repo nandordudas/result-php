@@ -42,6 +42,15 @@ all([ok(1), err('x'), err('y')]);    // Err('x'): the first Err; reading stops t
 
 `all()` accepts any iterable, including generators. It stops reading at the first `Err`.
 
+When every failure matters (a form reporting all its invalid fields), `partition()` reads every result and splits them, keys kept on both sides:
+
+```php
+use function NandorDudas\Result\partition;
+
+[$values, $errors] = partition(['a' => ok(1), 'b' => err('x'), 'c' => err('y')]);
+// $values: ['a' => 1], $errors: ['b' => 'x', 'c' => 'y']
+```
+
 ## Arrays, JSON, queues, caches
 
 `toArray()` gives the plain form, and `Result` implements `JsonSerializable` with the same shape:

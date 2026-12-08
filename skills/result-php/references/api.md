@@ -17,6 +17,7 @@ Immutable. A method that passes a result through returns the same instance (`$th
 | `map` | `Ok<U>` | `static` |
 | `mapErr` | `static` | `Err<F>` |
 | `andThen` | `Result<U, F>` | `static` |
+| `ensure` | `Result<T, F>` | `static` |
 | `orElse`, `catch` | `static` | `Result<U, F>` |
 | `unwrap`, `expect` | `T` | `never` |
 | `unwrapErr` | `never` | `E` |
@@ -30,12 +31,13 @@ Immutable. A method that passes a result through returns the same instance (`$th
 | `try_catch(callable(): T $f, ?callable(Exception): E $onThrow = null): Result<T, E>` | `Ok($f())`, or `Err` of the caught `\Exception` mapped by `$onThrow` (rethrow inside it to let one through). `\Error` propagates. Without `$onThrow`, `E` is `Exception`. |
 | `gen(callable(): Generator<int, Err<E>, mixed, Result<T, F>> $body): Result<T, E\|F>` | Runs the body; each `yield from $r->bind()` returns the value on `Ok` or stops `gen()` with that `Err`. The body returns a Result. Plain `yield` → `GeneratorError`. Exceptions propagate. |
 | `all(iterable<K, Result<T, E>> $results): Result<array<K, T>, E>` | `Ok` of all values with their keys, or the first `Err` (stops reading there). Accepts generators. |
+| `partition(iterable<K, Result<T, E>> $results): array{array<K, T>, array<K, E>}` | `[$values, $errors]`, both under the original keys. Reads every result, unlike `all()`. Accepts generators. |
 | `assert_ok(Result<T, E> $r, string $message = 'Expected Ok, got Err'): void` | Throws `UnwrapError` unless `Ok`. Afterwards `$r` is `Ok<T>`. |
 | `assert_err(Result<T, E> $r, string $message = 'Expected Err, got Ok'): void` | Throws `UnwrapError` unless `Err`. Afterwards `$r` is `Err<E>`. |
 | `is_result_array(mixed $value): bool` | Shape check: `['ok' => true, 'value' => …]` or `['ok' => false, 'error' => …]`. |
 | `from_array(array{ok: true, value: T}\|array{ok: false, error: E} $array): Result<T, E>` | Rebuilds a result from `toArray()` or decoded JSON. Malformed shape → `Exception\InvalidArgumentException`. Payload types are not checked. |
 
-`ok`, `err`, `try_catch`, `gen`, `all`, `from_array` are `#[\NoDiscard]`.
+`ok`, `err`, `try_catch`, `gen`, `all`, `partition`, `from_array` are `#[\NoDiscard]`.
 
 ## Methods of `Result<T, E>`
 
@@ -46,6 +48,7 @@ Immutable. A method that passes a result through returns the same instance (`$th
 | `map(callable(T): U): Result<U, E>` | `Ok($f($value))` | itself |
 | `mapErr(callable(E): F): Result<T, F>` | itself | `Err($f($error))` |
 | `andThen(callable(T): Result<U, F>): Result<U, E\|F>` | `$f($value)` | itself |
+| `ensure(callable(T): bool $predicate, callable(T): F $error): Result<T, E\|F>` | itself if `$predicate($value)`, else `Err($error($value))` | itself (neither callback runs) |
 | `orElse(callable(E): Result<U, F>): Result<T\|U, F>` | itself | `$f($error)` |
 | `catch(class-string<C>\|C&UnitEnum $type, callable(C): Result<U, F>): Result<T\|U, E\|F>` | itself | `$f($error)` if the error is an instance of the class (`instanceof`) or is the enum case (`===`), else itself |
 | `inspect(callable(T): mixed): static` | calls `$f`, returns itself | itself |
@@ -60,7 +63,7 @@ Immutable. A method that passes a result through returns the same instance (`$th
 | `toArray(): array` | `['ok' => true, 'value' => …]` | `['ok' => false, 'error' => …]` |
 | `jsonSerialize(): array` | same as `toArray()` | same as `toArray()` |
 
-`map`, `mapErr`, `andThen`, `orElse`, `catch` are `#[\NoDiscard]`: cast to `(void)` to discard on purpose.
+`map`, `mapErr`, `andThen`, `ensure`, `orElse`, `catch` are `#[\NoDiscard]`: cast to `(void)` to discard on purpose.
 
 ## Exceptions (`NandorDudas\Result\Exception`)
 
