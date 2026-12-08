@@ -9,12 +9,15 @@ use NandorDudas\Result\Err;
 use NandorDudas\Result\Ok;
 use NandorDudas\Result\Result;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 
+use function NandorDudas\Result\all;
 use function NandorDudas\Result\err;
 use function NandorDudas\Result\ok;
+use function NandorDudas\Result\partition;
 
 /**
  * Functor and monad laws over generated values and functions (the counterpart of result-ts's
@@ -22,6 +25,8 @@ use function NandorDudas\Result\ok;
  */
 #[CoversClass(Ok::class)]
 #[CoversClass(Err::class)]
+#[CoversFunction('NandorDudas\Result\all')]
+#[CoversFunction('NandorDudas\Result\partition')]
 final class LawsTest extends TestCase
 {
     private const int RUNS = 300;
@@ -124,6 +129,26 @@ final class LawsTest extends TestCase
                 ? ok($x)
                 : err($f($x))), $m->ensure($p, $f), $this->message());
         });
+    }
+
+    public function testPartitionAgreesWithAll(): void
+    {
+        for ($i = 0; $i < self::RUNS; $i++) {
+            $results = [];
+            for ($n = $this->random->getInt(0, 5); $n > 0; $n--) {
+                $results[] = $this->anyResult();
+            }
+
+            [$values, $errors] = partition($results);
+            $all = all($results);
+
+            static::assertSame($errors === [], $all->isOk(), $this->message());
+            static::assertSame(
+                $errors === [] ? $values : $errors[array_key_first($errors)],
+                $all->isOk() ? $all->value : $all->error,
+                $this->message(),
+            );
+        }
     }
 
     /**

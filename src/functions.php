@@ -134,6 +134,35 @@ function all(iterable $results): Result
 }
 
 /**
+ * Split results into their values and their errors, both under their original keys. Unlike
+ * `all()` it reads every result, so it suits a form that reports every invalid field.
+ *
+ * @template K of array-key
+ * @template T
+ * @template E
+ *
+ * @param iterable<K, Result<T, E>> $results
+ *
+ * @return array{array<K, T>, array<K, E>}
+ */
+#[NoDiscard]
+function partition(iterable $results): array
+{
+    $values = [];
+    $errors = [];
+    foreach ($results as $key => $result) {
+        if ($result->isErr()) {
+            $errors[$key] = $result->error;
+            continue;
+        }
+
+        $values[$key] = $result->value;
+    }
+
+    return [$values, $errors];
+}
+
+/**
  * Throws `UnwrapError` (with the error as `$cause`) unless `$result` is `Ok`; afterwards it is narrowed.
  *
  * @template T
