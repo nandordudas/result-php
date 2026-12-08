@@ -11,7 +11,6 @@ namespace NandorDudas\Result\Examples\Transaction;
 use Generator;
 use LogicException;
 use NandorDudas\Result\Err;
-use NandorDudas\Result\Ok;
 use NandorDudas\Result\Result;
 use PDO;
 use PDOStatement;
@@ -39,7 +38,7 @@ function in_transaction(PDO $db, callable $work): Result
     $committed = false;
     try {
         $result = $work();
-        if ($result instanceof Ok) {
+        if ($result->isOk()) {
             $db->commit();
             $committed = true;
         }
