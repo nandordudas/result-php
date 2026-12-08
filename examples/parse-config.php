@@ -44,9 +44,11 @@ function parse_config(string $text): Result
         ->andThen(static fn(mixed $data): Result => is_array($data) && is_int($data['port'] ?? null)
             ? ok($data['port'])
             : err(ConfigError::MissingPort))
-        ->andThen(static fn(int $port): Result => $port >= 1 && $port <= 65_535
-            ? ok(new Config($port))
-            : err(ConfigError::PortOutOfRange));
+        ->ensure(
+            static fn(int $port): bool => $port >= 1 && $port <= 65_535,
+            static fn(): ConfigError => ConfigError::PortOutOfRange,
+        )
+        ->map(static fn(int $port): Config => new Config($port));
 }
 
 // #endregion parse

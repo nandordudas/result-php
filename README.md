@@ -60,9 +60,11 @@ function parse_config(string $text): Result
         ->andThen(static fn(mixed $data): Result => is_array($data) && is_int($data['port'] ?? null)
             ? ok($data['port'])
             : err(ConfigError::MissingPort))
-        ->andThen(static fn(int $port): Result => $port >= 1 && $port <= 65_535
-            ? ok(new Config($port))
-            : err(ConfigError::PortOutOfRange));
+        ->ensure(
+            static fn(int $port): bool => $port >= 1 && $port <= 65_535,
+            static fn(): ConfigError => ConfigError::PortOutOfRange,
+        )
+        ->map(static fn(int $port): Config => new Config($port));
 }
 
 echo parse_config($text)
@@ -107,10 +109,10 @@ Both examples run in CI: [`examples/`](./examples) (`php examples/transfer.php`)
 | --- | --- |
 | Create | `ok($value)`, `err($error)`, `try_catch($f, $onThrow)`, `from_array($array)` |
 | Check | `isOk()`, `isErr()`, `assert_ok($r)`, `assert_err($r)`, `is_result_array($x)` |
-| Transform | `map`, `mapErr`, `andThen`, `orElse`, `catch` |
+| Transform | `map`, `mapErr`, `andThen`, `ensure`, `orElse`, `catch` |
 | Side effects | `inspect`, `inspectErr` |
 | Handle | `match(ok:, err:)`, `unwrapOr`, `unwrapOrElse`, `unwrap`, `expect`, `unwrapErr` |
-| Combine | `gen($generator)`, `all($results)` |
+| Combine | `gen($generator)`, `all($results)`, `partition($results)` |
 | Serialize | `toArray()`, `json_encode($result)`: `{"ok":true,"value":…}` / `{"ok":false,"error":…}` |
 | Throws | `Exception\UnwrapError`, `Exception\GeneratorError` (`\Error`: defects), `Exception\InvalidArgumentException`; all implement `Exception\ResultException` |
 
