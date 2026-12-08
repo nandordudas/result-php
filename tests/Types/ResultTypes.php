@@ -21,6 +21,7 @@ use function NandorDudas\Result\err;
 use function NandorDudas\Result\from_array;
 use function NandorDudas\Result\gen;
 use function NandorDudas\Result\ok;
+use function NandorDudas\Result\partition;
 use function NandorDudas\Result\try_catch;
 use function PHPStan\Testing\assertType;
 
@@ -167,6 +168,8 @@ function collections(): void
 {
     assertType('NandorDudas\Result\Result<array<int, int>, string>', all([ok(1), err('e')]));
     assertType('NandorDudas\Result\Result<array<string, int>, never>', all(['a' => ok(1), 'b' => ok(2)]));
+    assertType('array{array<0|1, int>, array<0|1, string>}', partition([ok(1), err('e')]));
+    assertType("array{array<'a'|'b', int>, array<'a'|'b', never>}", partition(['a' => ok(1), 'b' => ok(2)]));
 }
 
 /**

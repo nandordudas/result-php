@@ -23,11 +23,13 @@ use function NandorDudas\Result\err;
 use function NandorDudas\Result\from_array;
 use function NandorDudas\Result\is_result_array;
 use function NandorDudas\Result\ok;
+use function NandorDudas\Result\partition;
 use function NandorDudas\Result\try_catch;
 
 #[CoversFunction('NandorDudas\Result\ok')]
 #[CoversFunction('NandorDudas\Result\err')]
 #[CoversFunction('NandorDudas\Result\all')]
+#[CoversFunction('NandorDudas\Result\partition')]
 #[CoversFunction('NandorDudas\Result\assert_ok')]
 #[CoversFunction('NandorDudas\Result\assert_err')]
 #[CoversFunction('NandorDudas\Result\is_result_array')]
@@ -62,6 +64,26 @@ final class FunctionsTest extends TestCase
 
         static::assertEquals(err('stop'), all(self::recordReads($read)));
         static::assertSame([0, 1], $read);
+    }
+
+    public function testPartitionSplitsValuesAndErrorsUnderTheirKeys(): void
+    {
+        static::assertSame([[1, 2], []], partition([ok(1), ok(2)]));
+        static::assertSame([[0 => 1, 2 => 3], [1 => 'a']], partition([ok(1), err('a'), ok(3)]));
+        static::assertSame(
+            [['email' => 'x@y.z'], ['age' => 'too young', 'name' => 'empty']],
+            partition(['email' => ok('x@y.z'), 'age' => err('too young'), 'name' => err('empty')]),
+        );
+        static::assertSame([[], []], partition(self::noResults()));
+        static::assertSame([[5], []], partition(new ArrayIterator([ok(5)])));
+    }
+
+    public function testPartitionReadsEveryResult(): void
+    {
+        $read = [];
+
+        static::assertSame([[0 => 1, 2 => 3], [1 => 'stop']], partition(self::recordReads($read)));
+        static::assertSame([0, 1, 2], $read);
     }
 
     public function testAssertOk(): void
