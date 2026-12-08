@@ -98,6 +98,13 @@ function transforming(): void
         'NandorDudas\Result\Result<int, NandorDudas\Result\Tests\Fixtures\ConfigError|NandorDudas\Result\Tests\Fixtures\NotFound>',
         $config->andThen(static fn(Config $c): Result => find_user_id((string) $c->port)),
     );
+    assertType(
+        'NandorDudas\Result\Result<NandorDudas\Result\Tests\Fixtures\Config, NandorDudas\Result\Tests\Fixtures\ConfigError|NandorDudas\Result\Tests\Fixtures\NotFound>',
+        $config->ensure(
+            static fn(Config $c): bool => $c->port > 1_024,
+            static fn(Config $c): NotFound => new NotFound("port {$c->port}"),
+        ),
+    );
     assertType('NandorDudas\Result\Result<int|NandorDudas\Result\Tests\Fixtures\Config, never>', $config->orElse(
         static fn(): Result => ok(3000),
     ));
@@ -184,6 +191,15 @@ function narrowed_variants(): void
     assertType('NandorDudas\Result\Err<string>', err('e')->map(static fn(mixed $v): int => 1));
     assertType('NandorDudas\Result\Err<int<0, max>>', err('e')->mapErr(static fn(string $e): int => strlen($e)));
     assertType('NandorDudas\Result\Err<string>', err('e')->andThen(static fn(mixed $v): Result => ok(1)));
+    // The error callback may ignore the value, e.g. for a constant enum case.
+    assertType('NandorDudas\Result\Result<int, string>', ok(1)->ensure(
+        static fn(int $n): bool => $n > 0,
+        static fn(): string => 'not positive',
+    ));
+    assertType('NandorDudas\Result\Err<string>', err('e')->ensure(
+        static fn(mixed $v): bool => true,
+        static fn(mixed $v): int => 1,
+    ));
     assertType('int', ok(1)->unwrap());
     assertType('int', ok(1)->unwrapOr('fallback'));
     assertType("'fallback'", err('e')->unwrapOr('fallback'));

@@ -105,6 +105,27 @@ final class LawsTest extends TestCase
         });
     }
 
+    public function testEnsureWithAPassingPredicateIsIdentity(): void
+    {
+        $this->forAll(function (Result $m): void {
+            $f = $this->valueFunction();
+
+            static::assertSame($m, $m->ensure(static fn(): bool => true, $f), $this->message());
+        });
+    }
+
+    public function testEnsureIsAndThenWithAPredicate(): void
+    {
+        $this->forAll(function (Result $m): void {
+            $p = $this->predicate();
+            $f = $this->valueFunction();
+
+            static::assertEquals($m->andThen(static fn(mixed $x): Result => $p($x)
+                ? ok($x)
+                : err($f($x))), $m->ensure($p, $f), $this->message());
+        });
+    }
+
     /**
      * @param Closure(Result<mixed, mixed>): void $property
      */
@@ -157,6 +178,16 @@ final class LawsTest extends TestCase
         $failsOn = $this->random->getInt(0, 2);
 
         return static fn(mixed $x): Result => (crc32(serialize($x)) % 3) === $failsOn ? err($f($x)) : ok($f($x));
+    }
+
+    /**
+     * @return Closure(mixed): bool
+     */
+    private function predicate(): Closure
+    {
+        $passesOn = $this->random->getInt(0, 2);
+
+        return static fn(mixed $x): bool => (crc32(serialize($x)) % 3) !== $passesOn;
     }
 
     private function message(): string

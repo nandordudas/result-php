@@ -75,6 +75,13 @@ final readonly class Err implements Result
         return $this;
     }
 
+    #[Override]
+    #[NoDiscard]
+    public function ensure(callable $predicate, callable $error): static
+    {
+        return $this;
+    }
+
     /**
      * @template U
      * @template F

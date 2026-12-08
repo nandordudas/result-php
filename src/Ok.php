@@ -80,6 +80,21 @@ final readonly class Ok implements Result
         return $f($this->value);
     }
 
+    /**
+     * @template F
+     *
+     * @param callable(T): bool $predicate
+     * @param callable(T): F $error
+     *
+     * @return Result<T, F>
+     */
+    #[Override]
+    #[NoDiscard]
+    public function ensure(callable $predicate, callable $error): Result
+    {
+        return $predicate($this->value) ? $this : new Err($error($this->value));
+    }
+
     #[Override]
     #[NoDiscard]
     public function orElse(callable $f): static

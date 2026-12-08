@@ -60,6 +60,26 @@ final class ResultTest extends TestCase
         static::assertSame($err, $err->andThen($half));
     }
 
+    public function testEnsureTurnsARejectedValueIntoAnErr(): void
+    {
+        $even = static fn(int $n): bool => ($n % 2) === 0;
+        $odd = static fn(int $n): string => "{$n} is odd";
+
+        $ok = ok(42);
+        static::assertSame($ok, $ok->ensure($even, $odd));
+        static::assertEquals(err('21 is odd'), ok(21)->ensure($even, $odd));
+
+        $called = false;
+        $spy = static function () use (&$called): bool {
+            $called = true;
+
+            return true;
+        };
+        $err = err('first');
+        static::assertSame($err, $err->ensure($spy, $spy));
+        static::assertFalse($called);
+    }
+
     public function testOrElseRecovers(): void
     {
         static::assertEquals(ok(3000), err('missing')->orElse(static fn(): Ok => ok(3000)));
