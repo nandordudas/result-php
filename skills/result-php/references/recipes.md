@@ -62,6 +62,7 @@ Retry on a predicate over error types (network, timeout, 5xx, 429), never over m
  * @param callable(): Result<T, E> $work
  * @return Result<T, E>
  */
+#[\NoDiscard]
 function in_transaction(PDO $db, callable $work): Result
 {
     $db->beginTransaction();
@@ -75,8 +76,10 @@ function in_transaction(PDO $db, callable $work): Result
 
         return $result;
     } finally {
-        if (!$committed) {
-            $db->rollBack();   // on an Err and on any exception
+        // on an Err and on any exception; skip it if $work ended the transaction itself,
+        // or rollBack()'s own error would hide the original exception
+        if (!$committed && $db->inTransaction()) {
+            $db->rollBack();
         }
     }
 }
@@ -154,7 +157,8 @@ function signup_handler(UserRepository $users, array $body): HttpResponse
 Producer / worker:
 
 ```php
-echo json_encode(resize($job), JSON_THROW_ON_ERROR), PHP_EOL;   // {"ok":false,"error":"too_large"}
+// the job line is untrusted too: decode_job() validates it, so a bad line is an Err reply, not a dead worker
+echo json_encode(decode_job($line)->andThen(resize(...)), JSON_THROW_ON_ERROR), PHP_EOL;   // {"ok":false,"error":"too_large"}
 ```
 
 Consumer (untrusted input):

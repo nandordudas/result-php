@@ -18,6 +18,7 @@ use Dudas\StateMachine\Machine;
 use Dudas\StateMachine\Store\CallbackStore;
 use Dudas\StateMachine\Transition;
 use Dudas\StateMachine\TransitionContext;
+use NoDiscard;
 use Plumber\Result\Result;
 
 use function Dudas\StateMachine\because;
@@ -58,6 +59,7 @@ final readonly class Refused
  *
  * @return Result<S, Refused>
  */
+#[NoDiscard]
 function transition(StateMachine $machine, string $states, BackedEnum $event, array $payload = []): Result
 {
     $result = $machine->tryTransition($event, $payload);
@@ -121,6 +123,7 @@ function document_flow(): Definition
  *
  * @return Result<DocumentState, Refused>
  */
+#[NoDiscard]
 function send(Document $document, DocumentEvent $event, array $payload = []): Result
 {
     $machine = new Machine(document_flow(), new CallbackStore(
@@ -142,6 +145,7 @@ function send(Document $document, DocumentEvent $event, array $payload = []): Re
  *
  * @return Result<DocumentState, Refused>
  */
+#[NoDiscard]
 function submit_and_publish(Document $document, string $body, string $role): Result
 {
     return send($document, DocumentEvent::Submit, [

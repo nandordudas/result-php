@@ -10,7 +10,9 @@ namespace Plumber\Result\Examples\Transaction;
 
 use Generator;
 use LogicException;
+use NoDiscard;
 use PDO;
+use PDOException;
 use PDOStatement;
 use Plumber\Result\Err;
 use Plumber\Result\Result;
@@ -32,6 +34,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
  *
  * @return Result<T, E>
  */
+#[NoDiscard]
 function in_transaction(PDO $db, callable $work): Result
 {
     $db->beginTransaction();
@@ -45,7 +48,8 @@ function in_transaction(PDO $db, callable $work): Result
 
         return $result;
     } finally {
-        if (!$committed) {
+        // $work may have ended the transaction itself; a failing rollBack() would hide its exception.
+        if (!$committed && $db->inTransaction()) {
             $db->rollBack();
         }
     }
@@ -88,6 +92,7 @@ function run(PDO $db, string $sql, array $params): PDOStatement
 /**
  * @return Result<null, AccountNotFound>
  */
+#[NoDiscard]
 function account_exists(PDO $db, string $id): Result
 {
     $found = run($db, sql: 'SELECT 1 FROM accounts WHERE id = ?', params: [$id])->fetchColumn() !== false;
@@ -98,6 +103,7 @@ function account_exists(PDO $db, string $id): Result
 /**
  * @return Result<string, AccountNotFound|InsufficientFunds>
  */
+#[NoDiscard]
 function transfer(PDO $db, string $from, string $to, int $amount): Result
 {
     return in_transaction($db, static fn(): Result => gen(
@@ -155,4 +161,17 @@ foreach ([
         ' → ',
         balances($db),
         PHP_EOL;
+}
+
+// Work that ends the transaction itself and then fails: its exception still propagates instead of
+// being replaced by rollBack()'s "There is no active transaction".
+try {
+    (void) in_transaction($db, static function () use ($db): Result {
+        $db->commit();
+        run($db, sql: 'UPDATE ledger SET total = 0', params: []);
+
+        return account_exists($db, id: 'alice');
+    });
+} catch (PDOException $e) {
+    echo "exception propagated: {$e->getMessage()}", PHP_EOL;
 }

@@ -9,7 +9,7 @@ A small PDO layer with a typed API: the signatures say which failures to expect.
 - **No `mixed` in the application.** A `Row` has typed getters: `$row->string('name')`, `$row->int('n')`. A missing or wrong-typed column is a schema mismatch, so it throws instead of becoming an `Err`.
 - **Settings are injected.** `DatabaseConfig` holds the DSN and credentials (the password is `#[\SensitiveParameter]`). `mysqlFromEnvironment()` returns `Result<self, MissingSetting>` instead of reading `getenv()` inside `connect()`. The connection opens lazily, on the first query.
 - **`#[\NoDiscard]`** on every query method. Dropping `execute()`'s `Result` would hide a constraint violation, so ignoring it on purpose takes `(void)`.
-- **`CachedDatabase`** decorates any `DatabaseInterface` with the part of PSR-16 it needs. A cached "not found" is a hit too: a `CacheMiss` enum case marks a miss, not `null`. Writes don't guess from the SQL text or clear the whole store. `execute()` and a committed transaction bump a generation number that is part of every key, so stale entries are never read again and expire on their own.
+- **`CachedDatabase`** decorates any `DatabaseInterface` with the part of PSR-16 it needs. A cached "not found" is a hit too: a `CacheMiss` enum case marks a miss, not `null`. Writes don't guess from the SQL text or clear the whole store. `execute()` and a committed transaction replace a random generation token that is part of every key (random, so two processes invalidating at once can't collide the way a read-increment-write counter would), so stale entries are never read again and expire on their own.
 
 ## Errors and rows
 

@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Plumber\Result\Examples\Files;
 
+use NoDiscard;
 use Plumber\Result\Result;
 
 use function Plumber\Result\err;
@@ -48,6 +49,7 @@ final readonly class IoFailed
  *
  * @return Result<T, IoFailed>
  */
+#[NoDiscard]
 function fs(string $path, callable $call): Result
 {
     $warning = 'unknown error';
@@ -71,6 +73,7 @@ function fs(string $path, callable $call): Result
 /**
  * @return Result<string, NotFound|IoFailed>
  */
+#[NoDiscard]
 function read_text(string $path): Result
 {
     return is_file($path) ? fs($path, static fn(): string|false => file_get_contents($path)) : err(new NotFound($path));
@@ -82,6 +85,7 @@ function read_text(string $path): Result
  *
  * @return Result<int, IoFailed> the number of bytes written
  */
+#[NoDiscard]
 function write_atomic(string $path, string $content): Result
 {
     $temp = dirname($path) . '/.' . bin2hex(random_bytes(8)) . '.tmp';
@@ -108,10 +112,13 @@ function write_atomic(string $path, string $content): Result
 }
 
 /**
- * Copies only when the target doesn't exist yet.
+ * Copies only when the target doesn't exist yet. The check is not atomic: another process may
+ * create the target before the rename, which then overwrites it. Where that matters, create the
+ * target with fopen($to, 'x') or link() the temp file instead of renaming it.
  *
  * @return Result<int, NotFound|AlreadyExists|IoFailed>
  */
+#[NoDiscard]
 function copy_new(string $from, string $to): Result
 {
     if (file_exists($to)) {

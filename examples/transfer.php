@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Plumber\Result\Examples;
 
 use Generator;
+use NoDiscard;
 use Plumber\Result\Err;
 use Plumber\Result\Ok;
 use Plumber\Result\Result;
@@ -51,6 +52,7 @@ final class Bank
 /**
  * @return Result<int, InsufficientFunds>
  */
+#[NoDiscard]
 function debit(int $balance, int $amount): Result
 {
     return $amount <= $balance ? ok($balance - $amount) : err(new InsufficientFunds($balance, $amount));
@@ -60,6 +62,7 @@ function debit(int $balance, int $amount): Result
 /**
  * @return Result<string, AccountNotFound|InsufficientFunds>
  */
+#[NoDiscard]
 function transfer(Bank $bank, string $from, string $to, int $amount): Result
 {
     return gen(

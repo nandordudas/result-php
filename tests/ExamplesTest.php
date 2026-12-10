@@ -43,6 +43,7 @@ final class ExamplesTest extends TestCase
             201 {"id":1}
             409 {"error":"email already registered"}
             422 {"errors":[{"field":"email","reason":"must be an email address"},{"field":"password","reason":"must be at least 12 characters"},{"field":"age","reason":"must be an integer ≥ 18"}]}
+            409 {"error":"email already registered"}
             503 {"error":"try again later"}
 
             TXT];
@@ -79,12 +80,14 @@ final class ExamplesTest extends TestCase
             sent 30 → alice 70, bob 50
             no account carol → alice 70, bob 50
             bob can't send 500 → alice 70, bob 50
+            exception propagated: SQLSTATE[HY000]: General error: 1 no such table: ledger
 
             TXT];
         yield 'queue' => ['queue.php', <<<'TXT'
             thumbnail 400×300
             failed: unsupported_format
             failed: too_large
+            failed: malformed_job
             malformed reply: not a thumbnail
 
             TXT];

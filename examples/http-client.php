@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Plumber\Result\Examples\Http;
 
 use Exception;
+use NoDiscard;
 use Plumber\Result\Result;
 use RuntimeException;
 
@@ -85,6 +86,7 @@ final readonly class InvalidJson
 /**
  * @return Result<mixed, NetworkError|Timeout|HttpStatus|InvalidJson>
  */
+#[NoDiscard]
 function get_json(Transport $transport, string $url, float $timeout = 5.0): Result
 {
     $response = try_catch(
@@ -133,6 +135,7 @@ final readonly class User
 /**
  * @return Result<User, DecodeError>
  */
+#[NoDiscard]
 function decode_user(mixed $json): Result
 {
     return match (true) {
@@ -146,6 +149,7 @@ function decode_user(mixed $json): Result
 /**
  * @return Result<User, NetworkError|Timeout|HttpStatus|InvalidJson|DecodeError>
  */
+#[NoDiscard]
 function get_user(Transport $transport, string $baseUrl, int $id): Result
 {
     return get_json($transport, "{$baseUrl}/users/{$id}")->andThen(decode_user(...));
@@ -166,6 +170,7 @@ function get_user(Transport $transport, string $baseUrl, int $id): Result
  *
  * @return Result<T, E>
  */
+#[NoDiscard]
 function with_retry(callable $attempt, callable $isRetryable, int $retries, callable $sleep): Result
 {
     $result = $attempt();

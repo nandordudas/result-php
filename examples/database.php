@@ -6,7 +6,7 @@ declare(strict_types=1);
 // missing row, a constraint violation, and a transaction where Ok commits and Err rolls back.
 // SQL errors and connection failures stay exceptions: they're defects or infrastructure, and
 // they belong to the boundary (an HTTP 500/503), not to every caller.
-// A cache decorator memoizes reads and invalidates them through a generation counter.
+// A cache decorator memoizes reads and invalidates them through a generation token.
 // Run: php examples/database.php
 
 namespace Plumber\Result\Examples\Database;
@@ -15,6 +15,7 @@ use Closure;
 use Generator;
 use IteratorAggregate;
 use LogicException;
+use NoDiscard;
 use PDO;
 use PDOException;
 use PDOStatement;
@@ -486,8 +487,8 @@ enum CacheMiss
 }
 
 /**
- * Memoizes fetchOne() and fetchAll(). Every execute() and every committed transaction bumps a
- * generation number that is part of each key, so stale entries are never read again and simply
+ * Memoizes fetchOne() and fetchAll(). Every execute() and every committed transaction replaces a
+ * random generation token that is part of each key, so stale entries are never read again and simply
  * expire. Nothing else in the cache store is touched, and a write is detected by the method
  * called, not by guessing from the SQL text.
  */
@@ -582,7 +583,7 @@ final class CachedDatabase implements DatabaseInterface
      */
     private function key(string $kind, string $sql, array $params): string
     {
-        return sprintf('db.%d.%s.%s', $this->generation(), $kind, hash('xxh128', serialize([$sql, $params])));
+        return sprintf('db.%s.%s.%s', $this->generation(), $kind, hash('xxh128', serialize([$sql, $params])));
     }
 
     /**
@@ -610,18 +611,19 @@ final class CachedDatabase implements DatabaseInterface
         return $value;
     }
 
-    private function generation(): int
+    private function generation(): string
     {
-        // @mago-expect analysis:mixed-assignment checked by is_int() below
+        // @mago-expect analysis:mixed-assignment checked by is_string() below
         $generation = $this->cache->get(self::GENERATION_KEY);
 
-        return is_int($generation) ? $generation : 0;
+        return is_string($generation) ? $generation : 'initial';
     }
 
     private function invalidate(): void
     {
-        // No TTL: the generation must outlive every entry keyed by it.
-        $this->cache->set(self::GENERATION_KEY, $this->generation() + 1);
+        // A fresh random token, not a read-increment-write counter: two processes invalidating at
+        // once can't end up on the same value. No TTL: it must outlive every entry keyed by it.
+        $this->cache->set(self::GENERATION_KEY, bin2hex(random_bytes(8)));
     }
 }
 
@@ -654,6 +656,7 @@ final class ArrayCache implements CacheInterface
 /**
  * @return Result<string, ConstraintViolation>
  */
+#[NoDiscard]
 function register(DatabaseInterface $db, string $name, string $email): Result
 {
     return $db->transaction(static function (DatabaseInterface $tx) use ($name, $email): Result {

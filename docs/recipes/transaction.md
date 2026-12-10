@@ -17,9 +17,10 @@ A money transfer with PDO. `in_transaction()` bridges transactions to Results: *
 sent 30 → alice 70, bob 50
 no account carol → alice 70, bob 50
 bob can't send 500 → alice 70, bob 50
+exception propagated: SQLSTATE[HY000]: General error: 1 no such table: ledger
 ```
 
-The failed transfers changed nothing: bob's credit to alice was rolled back.
+The failed transfers changed nothing: bob's credit to alice was rolled back. The last line is work that ended the transaction itself and then threw: `in_transaction()` only rolls back while a transaction is open, so the original exception isn't replaced by `rollBack()`'s own error.
 
 For a whole database layer built on the same rule (typed rows, constraint violations as `Err`s, a cache), see [Database layer](database.md).
 

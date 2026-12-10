@@ -8,7 +8,9 @@ declare(strict_types=1);
 
 namespace Plumber\Result\Examples\Signup;
 
+use DomainException;
 use Exception;
+use NoDiscard;
 use Plumber\Result\Result;
 use RuntimeException;
 
@@ -54,6 +56,7 @@ final readonly class Signup
 /**
  * @return Result<string, InvalidField>
  */
+#[NoDiscard]
 function email(mixed $value): Result
 {
     $email = is_string($value) ? filter_var(trim($value), FILTER_VALIDATE_EMAIL) : false;
@@ -64,6 +67,7 @@ function email(mixed $value): Result
 /**
  * @return Result<string, InvalidField>
  */
+#[NoDiscard]
 function password(#[\SensitiveParameter] mixed $value): Result
 {
     return is_string($value) && strlen($value) >= 12
@@ -74,6 +78,7 @@ function password(#[\SensitiveParameter] mixed $value): Result
 /**
  * @return Result<int, InvalidField>
  */
+#[NoDiscard]
 function age(mixed $value): Result
 {
     return is_int($value) && $value >= 18 ? ok($value) : err(new InvalidField('age', 'must be an integer ≥ 18'));
@@ -84,6 +89,7 @@ function age(mixed $value): Result
  *
  * @return Result<Signup, InvalidFields>
  */
+#[NoDiscard]
 function validate_signup(array $input): Result
 {
     $email = email($input['email'] ?? null);
@@ -109,6 +115,11 @@ final readonly class EmailTaken
     ) {}
 }
 
+/**
+ * Thrown by the repository when the unique index on email rejects the insert.
+ */
+final class DuplicateEmail extends DomainException {}
+
 final readonly class Unavailable
 {
     public function __construct(
@@ -124,6 +135,7 @@ interface UserRepository
     public function emailExists(string $email): bool;
 
     /**
+     * @throws DuplicateEmail when the email is already registered.
      * @throws RuntimeException when the database can't be reached.
      */
     public function insert(Signup $signup): int;
@@ -139,6 +151,7 @@ function unavailable(Exception $e): Unavailable
  *
  * @return Result<int, InvalidFields|EmailTaken|Unavailable>
  */
+#[NoDiscard]
 function signup(UserRepository $users, array $input): Result
 {
     $signup = validate_signup($input);
@@ -156,7 +169,13 @@ function signup(UserRepository $users, array $input): Result
         return err(new EmailTaken($email));
     }
 
-    return try_catch(static fn(): int => $users->insert($signup->value), unavailable(...));
+    // The unique index is the real guard: another request may register the email after the check.
+    return try_catch(
+        static fn(): int => $users->insert($signup->value),
+        static fn(Exception $e): EmailTaken|Unavailable => $e instanceof DuplicateEmail
+            ? new EmailTaken($email)
+            : unavailable($e),
+    );
 }
 
 // #endregion service
@@ -197,6 +216,9 @@ final class InMemoryUsers implements UserRepository
 
     public bool $down = false;
 
+    /** Simulates a concurrent signup: emailExists() answers before the other insert lands. */
+    public bool $racing = false;
+
     #[\Override]
     public function emailExists(string $email): bool
     {
@@ -204,12 +226,16 @@ final class InMemoryUsers implements UserRepository
             throw new RuntimeException('connection refused');
         }
 
-        return in_array($email, $this->emails, strict: true);
+        return !$this->racing && in_array($email, $this->emails, strict: true);
     }
 
     #[\Override]
     public function insert(Signup $signup): int
     {
+        if (in_array($signup->email, $this->emails, strict: true)) {
+            throw new DuplicateEmail($signup->email);
+        }
+
         $this->emails[] = $signup->email;
 
         return count($this->emails);
@@ -229,6 +255,11 @@ foreach ([
     echo $response->status, ' ', json_encode($response->body, JSON_UNESCAPED_UNICODE), PHP_EOL;
 }
 
+$users->racing = true;
+$response = signup_handler($users, $ada);
+echo $response->status, ' ', json_encode($response->body, JSON_UNESCAPED_UNICODE), PHP_EOL;
+
+$users->racing = false;
 $users->down = true;
 $response = signup_handler($users, ['email' => 'bob@example.com', 'password' => $secret, 'age' => 40]);
 echo $response->status, ' ', json_encode($response->body, JSON_UNESCAPED_UNICODE), PHP_EOL;

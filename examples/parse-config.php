@@ -9,6 +9,7 @@ namespace Plumber\Result\Examples;
 
 use Exception;
 use JsonException;
+use NoDiscard;
 use Plumber\Result\Result;
 
 use function Plumber\Result\err;
@@ -35,6 +36,7 @@ final readonly class Config
 /**
  * @return Result<Config, ConfigError>
  */
+#[NoDiscard]
 function parse_config(string $text): Result
 {
     return try_catch(

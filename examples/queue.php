@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Plumber\Result\Examples\Queue;
 
+use NoDiscard;
 use Plumber\Result\Result;
 
 use function Plumber\Result\err;
@@ -24,8 +25,30 @@ require_once __DIR__ . '/../vendor/autoload.php';
  */
 enum ResizeError: string
 {
+    case MalformedJob = 'malformed_job';
     case UnsupportedFormat = 'unsupported_format';
     case TooLarge = 'too_large';
+}
+
+/**
+ * A job line is untrusted too: a bad one becomes an Err reply instead of killing the worker.
+ *
+ * @return Result<array{format: string, width: int, height: int}, ResizeError>
+ */
+#[NoDiscard]
+function decode_job(string $line): Result
+{
+    // @mago-expect analysis:mixed-assignment untrusted input; the shape is checked below
+    $job = json_decode($line, associative: true);
+
+    return (
+        is_array($job)
+        && is_string($job['format'] ?? null)
+        && is_int($job['width'] ?? null)
+        && is_int($job['height'] ?? null)
+            ? ok(['format' => $job['format'], 'width' => $job['width'], 'height' => $job['height']])
+            : err(ResizeError::MalformedJob)
+    );
 }
 
 /**
@@ -33,6 +56,7 @@ enum ResizeError: string
  *
  * @return Result<array{width: int, height: int}, ResizeError>
  */
+#[NoDiscard]
 function resize(array $job): Result
 {
     return match (true) {
@@ -48,9 +72,7 @@ function resize(array $job): Result
 function work(): void
 {
     while (($line = fgets(STDIN)) !== false) {
-        /** @var array{format: string, width: int, height: int} $job */
-        $job = json_decode($line, associative: true, flags: JSON_THROW_ON_ERROR);
-        echo json_encode(resize($job), JSON_THROW_ON_ERROR), PHP_EOL;
+        echo json_encode(decode_job($line)->andThen(resize(...)), JSON_THROW_ON_ERROR), PHP_EOL;
     }
 }
 
@@ -75,6 +97,7 @@ final readonly class MalformedReply
 /**
  * @return Result<Thumbnail, ResizeError|MalformedReply>
  */
+#[NoDiscard]
 function read_reply(string $line): Result
 {
     // @mago-expect analysis:mixed-assignment untrusted input; is_result_array() checks the shape
@@ -96,6 +119,7 @@ function read_reply(string $line): Result
 /**
  * @return Result<Thumbnail, MalformedReply>
  */
+#[NoDiscard]
 function thumbnail(mixed $size): Result
 {
     return is_array($size) && is_int($size['width'] ?? null) && is_int($size['height'] ?? null)
@@ -128,6 +152,9 @@ if ($worker === false || $stdin === null || $stdout === null) {
 foreach ($jobs as $job) {
     fwrite($stdin, json_encode($job, JSON_THROW_ON_ERROR) . PHP_EOL);
 }
+
+// A job line that isn't one: the worker answers with an Err and keeps going.
+fwrite($stdin, '{"format": "png"}' . PHP_EOL);
 
 fclose($stdin);
 $replies = explode(PHP_EOL, trim((string) stream_get_contents($stdout)));

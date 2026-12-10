@@ -7,7 +7,7 @@ PHP's filesystem functions don't throw: they return `false` and raise a warning.
 - `fs()` runs one filesystem call under a temporary error handler. `false` becomes `Err(new IoFailed($path, $warning))`, and nothing is printed. The handler is restored in `finally`.
 - `read_text()` checks for the file first, so a missing file is `NotFound`, not a generic I/O error.
 - `write_atomic()` writes to a temporary file and renames it over the target, so readers see the old content or the new content, never half a file. A `finally` block removes the temporary file on every path except success.
-- `copy_new()` refuses to overwrite (`AlreadyExists`) and chains the read and the write with `andThen()`.
+- `copy_new()` refuses to overwrite (`AlreadyExists`) and chains the read and the write with `andThen()`. Its existence check isn't atomic: when another process may create the target concurrently, use `fopen($to, 'x')` or `link()` instead of the final `rename()`.
 
 ## Output
 
