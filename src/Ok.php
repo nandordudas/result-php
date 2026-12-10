@@ -30,6 +30,7 @@ final readonly class Ok implements Result
      * @return true
      */
     #[Override]
+    #[NoDiscard]
     public function isOk(): bool
     {
         return true;
@@ -39,6 +40,7 @@ final readonly class Ok implements Result
      * @return false
      */
     #[Override]
+    #[NoDiscard]
     public function isErr(): bool
     {
         return false;
@@ -170,6 +172,7 @@ final readonly class Ok implements Result
      * @return T
      */
     #[Override]
+    #[NoDiscard]
     public function unwrapOr(mixed $default): mixed
     {
         return $this->value;
@@ -201,6 +204,7 @@ final readonly class Ok implements Result
      * @return array{ok: true, value: T}
      */
     #[Override]
+    #[NoDiscard]
     public function toArray(): array
     {
         return ['ok' => true, 'value' => $this->value];
@@ -210,6 +214,7 @@ final readonly class Ok implements Result
      * @return array{ok: true, value: T}
      */
     #[Override]
+    #[NoDiscard]
     public function jsonSerialize(): array
     {
         return $this->toArray();

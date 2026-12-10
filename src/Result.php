@@ -34,12 +34,14 @@ interface Result extends JsonSerializable
      * @phpstan-assert-if-true Ok<T> $this
      * @phpstan-assert-if-false Err<E> $this
      */
+    #[NoDiscard]
     public function isOk(): bool;
 
     /**
      * @phpstan-assert-if-true Err<E> $this
      * @phpstan-assert-if-false Ok<T> $this
      */
+    #[NoDiscard]
     public function isErr(): bool;
 
     /**
@@ -109,6 +111,8 @@ interface Result extends JsonSerializable
     /**
      * Recover from one kind of error, like a `catch` clause: an instance of a class
      * (`NotFound::class`) or one enum case (`ConfigError::BadPort`). Any other error passes through.
+     * `E` is not narrowed: the result keeps `E` even when `$type` covers all of it, and a `$type`
+     * that can never occur in `E` is accepted (its handler then never runs).
      *
      * @template C of object
      * @template U
@@ -186,6 +190,7 @@ interface Result extends JsonSerializable
      *
      * @return T|U
      */
+    #[NoDiscard]
     public function unwrapOr(mixed $default): mixed;
 
     /**
@@ -209,9 +214,12 @@ interface Result extends JsonSerializable
 
     /**
      * Plain form for queues, caches and `json_encode()`; rebuild it with `from_array()`.
+     * The payload is kept as is: a `Throwable` error encodes as `{}` and a pure enum makes
+     * `json_encode()` fail, so map such errors with `mapErr()` before crossing a boundary.
      *
      * @return array{ok: true, value: T}|array{ok: false, error: E}
      */
+    #[NoDiscard]
     public function toArray(): array;
 
     /**
@@ -220,5 +228,6 @@ interface Result extends JsonSerializable
      * @return array{ok: true, value: T}|array{ok: false, error: E}
      */
     #[Override]
+    #[NoDiscard]
     public function jsonSerialize(): array;
 }

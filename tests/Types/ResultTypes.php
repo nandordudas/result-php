@@ -162,10 +162,26 @@ function generators(): void
 
 function collections(): void
 {
-    assertType('Plumber\Result\Result<array<int, int>, string>', all([ok(1), err('e')]));
+    assertType('Plumber\Result\Result<list<int>, string>', all([ok(1), err('e')]));
     assertType('Plumber\Result\Result<array<string, int>, never>', all(['a' => ok(1), 'b' => ok(2)]));
     assertType('array{array<0|1, int>, array<0|1, string>}', partition([ok(1), err('e')]));
     assertType("array{array<'a'|'b', int>, array<'a'|'b', never>}", partition(['a' => ok(1), 'b' => ok(2)]));
+}
+
+/**
+ * @param list<Result<int, string>> $list
+ * @param array<string, Result<int, string>> $map
+ * @param Generator<int, Result<int, string>> $generator
+ */
+function collections_by_shape(array $list, array $map, Generator $generator): void
+{
+    // A list stays a list<T>, so the value can go straight to a list<T> parameter.
+    assertType('Plumber\Result\Result<list<int>, string>', all($list));
+    assertType('Plumber\Result\Result<array<string, int>, string>', all($map));
+    assertType('Plumber\Result\Result<array<int, int>, string>', all($generator));
+    // Template defaults keep the empty input resolvable.
+    assertType('Plumber\Result\Result<list<never>, never>', all([]));
+    assertType('array{array{}, array{}}', partition([]));
 }
 
 /**
@@ -206,6 +222,26 @@ function narrowed_variants(): void
 
     // A side-effect callback's return value is ignored, so one that returns a value is accepted.
     assertType('Plumber\Result\Ok<int>', ok(1)->inspect(static fn(int $n): int => $n));
+    assertType('Plumber\Result\Err<string>', err('e')->inspect(static fn(mixed $v): int => 1));
+    assertType('Plumber\Result\Ok<int>', ok(1)->catch(NotFound::class, static fn(NotFound $e): Result => ok(2)));
+    assertType('Generator<int, Plumber\Result\Err<never>, mixed, int>', ok(1)->bind());
+    assertType('Generator<int, Plumber\Result\Err<string>, mixed, never>', err('e')->bind());
+}
+
+function narrowed_never(): void
+{
+    // The variant that can only throw returns never, so code after it is unreachable.
+    assertType('never', err('e')->unwrap());
+}
+
+function narrowed_never_expect(): void
+{
+    assertType('never', err('e')->expect('boom'));
+}
+
+function narrowed_never_unwrap_err(): void
+{
+    assertType('never', ok(1)->unwrapErr());
 }
 
 function arrays(): void

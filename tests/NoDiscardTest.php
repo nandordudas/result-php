@@ -4,9 +4,15 @@ declare(strict_types=1);
 
 namespace Plumber\Result\Tests;
 
+use NoDiscard;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Plumber\Result\Err;
 use Plumber\Result\Ok;
+use Plumber\Result\Result;
+use ReflectionClass;
+use ReflectionFunction;
+use ReflectionMethod;
 
 use function Plumber\Result\ok;
 
@@ -15,8 +21,60 @@ use function Plumber\Result\ok;
  * makes the engine warn about it; `(void)` marks a deliberate discard.
  */
 #[CoversClass(Ok::class)]
+#[CoversClass(Err::class)]
 final class NoDiscardTest extends TestCase
 {
+    /** Methods called for an effect: a callback, or a throw when used as an assertion. */
+    private const array EFFECTFUL = [
+        'inspect',
+        'inspectErr',
+        'match',
+        'unwrap',
+        'expect',
+        'unwrapErr',
+        'unwrapOrElse',
+        'bind',
+    ];
+
+    private const array PURE_FUNCTIONS = [
+        'ok',
+        'err',
+        'try_catch',
+        'gen',
+        'all',
+        'partition',
+        'is_result_array',
+        'from_array',
+    ];
+
+    public function testEveryPureMethodIsNoDiscard(): void
+    {
+        foreach ([Result::class, Ok::class, Err::class] as $class) {
+            foreach (new ReflectionClass($class)->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+                if ($method->isConstructor() || in_array($method->getName(), self::EFFECTFUL, strict: true)) {
+                    continue;
+                }
+
+                static::assertNotSame(
+                    [],
+                    $method->getAttributes(NoDiscard::class),
+                    "{$class}::{$method->getName()}() lacks #[\\NoDiscard]",
+                );
+            }
+        }
+    }
+
+    public function testEveryPureFunctionIsNoDiscard(): void
+    {
+        foreach (self::PURE_FUNCTIONS as $function) {
+            static::assertNotSame(
+                [],
+                new ReflectionFunction("Plumber\\Result\\{$function}")->getAttributes(NoDiscard::class),
+                "{$function}() lacks #[\\NoDiscard]",
+            );
+        }
+    }
+
     /** #[\NoDiscard] raises E_USER_WARNING, not E_WARNING. */
     public function testDiscardingAResultWarns(): void
     {

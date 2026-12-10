@@ -33,6 +33,7 @@ final readonly class Err implements Result
      * @return false
      */
     #[Override]
+    #[NoDiscard]
     public function isOk(): bool
     {
         return false;
@@ -42,6 +43,7 @@ final readonly class Err implements Result
      * @return true
      */
     #[Override]
+    #[NoDiscard]
     public function isErr(): bool
     {
         return true;
@@ -179,6 +181,7 @@ final readonly class Err implements Result
      * @return U
      */
     #[Override]
+    #[NoDiscard]
     public function unwrapOr(mixed $default): mixed
     {
         return $default;
@@ -214,6 +217,7 @@ final readonly class Err implements Result
      * @return array{ok: false, error: E}
      */
     #[Override]
+    #[NoDiscard]
     public function toArray(): array
     {
         return ['ok' => false, 'error' => $this->error];
@@ -223,6 +227,7 @@ final readonly class Err implements Result
      * @return array{ok: false, error: E}
      */
     #[Override]
+    #[NoDiscard]
     public function jsonSerialize(): array
     {
         return $this->toArray();

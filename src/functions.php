@@ -77,7 +77,8 @@ function try_catch(callable $f, ?callable $onThrow = null): Result
  * On early exit the generator is destroyed before `gen()` returns, so its `finally` blocks run
  * first (a `yield` inside such a `finally` makes PHP throw). Exceptions are not caught.
  *
- * @throws GeneratorError if the body yields anything but `yield from $result->bind()`.
+ * @throws GeneratorError if the body yields anything but an `Err` (`yield from $result->bind()` is
+ *         the intended form; a bare `yield $err` also stops the generator with that `Err`).
  *
  * @template T
  * @template E
@@ -108,15 +109,16 @@ function gen(callable $body): Result
 
 /**
  * The first `Err`, or an `Ok` of all values. Keys are kept, so lists stay lists and
- * associative arrays stay associative arrays.
+ * associative arrays stay associative arrays. A generator that repeats a key (two `yield from`
+ * of lists) keeps only the last value for it. Every item must be a `Result`.
  *
  * @template K of array-key
- * @template T
- * @template E
+ * @template T = never
+ * @template E = never
  *
  * @param iterable<K, Result<T, E>> $results
  *
- * @return Result<array<K, T>, E>
+ * @return ($results is list<Result<T, E>> ? Result<list<T>, E> : Result<array<K, T>, E>)
  */
 #[NoDiscard]
 function all(iterable $results): Result
@@ -135,11 +137,12 @@ function all(iterable $results): Result
 
 /**
  * Split results into their values and their errors, both under their original keys. Unlike
- * `all()` it reads every result, so it suits a form that reports every invalid field.
+ * `all()` it reads every result, so it suits a form that reports every invalid field. A generator
+ * that repeats a key keeps only the last value or error for it.
  *
  * @template K of array-key
- * @template T
- * @template E
+ * @template T = never
+ * @template E = never
  *
  * @param iterable<K, Result<T, E>> $results
  *
@@ -206,6 +209,7 @@ function assert_err(Result $result, string $message = 'Expected Err, got Ok'): v
  *
  * @phpstan-assert-if-true array{ok: true, value: mixed}|array{ok: false, error: mixed} $value
  */
+#[NoDiscard]
 function is_result_array(mixed $value): bool
 {
     if (!is_array($value) || !array_key_exists('ok', $value) || !is_bool($value['ok'])) {
