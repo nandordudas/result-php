@@ -23,6 +23,8 @@ use function Plumber\Result\ok;
 #[CoversClass(UnwrapError::class)]
 final class ResultTest extends TestCase
 {
+    use AssertsResults;
+
     public function testVariantsAndProperties(): void
     {
         static::assertTrue(Typed::result(ok(42))->isOk());
@@ -35,7 +37,7 @@ final class ResultTest extends TestCase
 
     public function testMapTransformsOnlyTheValue(): void
     {
-        static::assertEquals(ok(42), ok(21)->map(static fn(int $n): int => $n * 2));
+        static::assertSameResult(ok(42), ok(21)->map(static fn(int $n): int => $n * 2));
 
         $err = err('boom');
         static::assertSame($err, $err->map(static fn(): never => static::fail('map ran on Err')));
@@ -43,7 +45,7 @@ final class ResultTest extends TestCase
 
     public function testMapErrTransformsOnlyTheError(): void
     {
-        static::assertEquals(err('BOOM'), err('boom')->mapErr(strtoupper(...)));
+        static::assertSameResult(err('BOOM'), err('boom')->mapErr(strtoupper(...)));
 
         $ok = ok(1);
         static::assertSame($ok, $ok->mapErr(static fn(): never => static::fail('mapErr ran on Ok')));
@@ -53,8 +55,8 @@ final class ResultTest extends TestCase
     {
         $half = static fn(int $n): Result => ($n % 2) === 0 ? ok(intdiv($n, num2: 2)) : err('odd');
 
-        static::assertEquals(ok(21), ok(42)->andThen($half));
-        static::assertEquals(err('odd'), ok(21)->andThen($half));
+        static::assertSameResult(ok(21), ok(42)->andThen($half));
+        static::assertSameResult(err('odd'), ok(21)->andThen($half));
 
         $err = err('first');
         static::assertSame($err, $err->andThen($half));
@@ -67,7 +69,7 @@ final class ResultTest extends TestCase
 
         $ok = ok(42);
         static::assertSame($ok, $ok->ensure($even, $odd));
-        static::assertEquals(err('21 is odd'), ok(21)->ensure($even, $odd));
+        static::assertSameResult(err('21 is odd'), ok(21)->ensure($even, $odd));
 
         $called = false;
         $spy = static function () use (&$called): bool {
@@ -82,8 +84,8 @@ final class ResultTest extends TestCase
 
     public function testOrElseRecovers(): void
     {
-        static::assertEquals(ok(3000), err('missing')->orElse(static fn(): Ok => ok(3000)));
-        static::assertEquals(err('still'), err('missing')->orElse(static fn(): Err => err('still')));
+        static::assertSameResult(ok(3000), err('missing')->orElse(static fn(): Ok => ok(3000)));
+        static::assertSameResult(err('still'), err('missing')->orElse(static fn(): Err => err('still')));
 
         $ok = ok(1);
         static::assertSame($ok, $ok->orElse(static fn(): never => static::fail('orElse ran on Ok')));
@@ -94,7 +96,7 @@ final class ResultTest extends TestCase
         $recovered = err(
             ConfigError::BadPort,
         )->catch(ConfigError::BadPort, static fn(ConfigError $e): Ok => ok($e->name));
-        static::assertEquals(ok('BadPort'), $recovered);
+        static::assertSameResult(ok('BadPort'), $recovered);
 
         $other = err(ConfigError::InvalidJson);
         static::assertSame($other, $other->catch(ConfigError::BadPort, static fn(): never => static::fail(
@@ -106,7 +108,7 @@ final class ResultTest extends TestCase
     {
         $notFound = new NotFound('user 7');
         $recovered = err($notFound)->catch(NotFound::class, static fn(NotFound $e): Ok => ok($e->getMessage()));
-        static::assertEquals(ok('user 7'), $recovered);
+        static::assertSameResult(ok('user 7'), $recovered);
 
         $timeout = err(new Timeout());
         static::assertSame($timeout, $timeout->catch(NotFound::class, static fn(): never => static::fail(
@@ -210,5 +212,7 @@ final class ResultTest extends TestCase
     {
         static::assertSame('{"ok":true,"value":{"port":8080}}', json_encode(ok(['port' => 8080])));
         static::assertSame('{"ok":false,"error":"InvalidJson"}', json_encode(err('InvalidJson')));
+        // The payload is kept as is: map a Throwable with mapErr() before it crosses a boundary.
+        static::assertSame('{"ok":false,"error":{}}', json_encode(err(new NotFound('user 7'))));
     }
 }

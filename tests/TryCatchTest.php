@@ -21,9 +21,11 @@ use function Plumber\Result\try_catch;
 #[CoversFunction('Plumber\Result\try_catch')]
 final class TryCatchTest extends TestCase
 {
+    use AssertsResults;
+
     public function testTryCatchReturnsTheValue(): void
     {
-        static::assertEquals(
+        static::assertSameResult(
             ok(['port' => 8080]),
             try_catch(static fn(): mixed => json_decode(
                 '{"port": 8080}',
@@ -31,6 +33,13 @@ final class TryCatchTest extends TestCase
                 flags: JSON_THROW_ON_ERROR,
             )),
         );
+    }
+
+    public function testTryCatchDoesNotFlattenAReturnedResult(): void
+    {
+        $nested = try_catch(static fn(): Ok => ok(1));
+
+        static::assertSameResult(ok(1), $nested->unwrap());
     }
 
     public function testTryCatchTurnsAnExceptionIntoErr(): void
@@ -47,7 +56,7 @@ final class TryCatchTest extends TestCase
             static fn(Exception $e): ConfigError => $e instanceof JsonException ? ConfigError::InvalidJson : throw $e,
         );
 
-        static::assertEquals(err(ConfigError::InvalidJson), $result);
+        static::assertSameResult(err(ConfigError::InvalidJson), $result);
     }
 
     public function testTryCatchMapperCanRethrowWhatItDoesNotExpect(): void

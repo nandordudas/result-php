@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Plumber\Result\Tests;
 
-use Closure;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 use Plumber\Result\Err;
 use Plumber\Result\Ok;
 use Plumber\Result\Result;
+use Plumber\Result\Tests\Fixtures\ConfigError;
+use Plumber\Result\Tests\Fixtures\NotFound;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 
@@ -21,7 +23,7 @@ use function Plumber\Result\partition;
 
 /**
  * Functor and monad laws over generated values and functions (the counterpart of result-ts's
- * fast-check suite). The seed is printed on failure; set RESULT_LAWS_SEED to replay it.
+ * fast-check suite), with the generators in GeneratesResults.
  */
 #[CoversClass(Ok::class)]
 #[CoversClass(Err::class)]
@@ -29,11 +31,8 @@ use function Plumber\Result\partition;
 #[CoversFunction('Plumber\Result\partition')]
 final class LawsTest extends TestCase
 {
-    private const int RUNS = 300;
-
-    private Randomizer $random;
-
-    private int $seed;
+    use AssertsResults;
+    use GeneratesResults;
 
     #[\Override]
     protected function setUp(): void
@@ -46,7 +45,7 @@ final class LawsTest extends TestCase
     public function testFunctorIdentity(): void
     {
         $this->forAll(function (Result $m): void {
-            static::assertEquals($m, $m->map(static fn(mixed $x): mixed => $x), $this->message());
+            static::assertSameResult($m, $m->map(static fn(mixed $x): mixed => $x), $this->message());
         });
     }
 
@@ -56,7 +55,7 @@ final class LawsTest extends TestCase
             $f = $this->valueFunction();
             $g = $this->valueFunction();
 
-            static::assertEquals(
+            static::assertSameResult(
                 $m->map($f)->map($g),
                 $m->map(static fn(mixed $x): mixed => $g($f($x))),
                 $this->message(),
@@ -71,14 +70,14 @@ final class LawsTest extends TestCase
             $a = $this->value();
             $f = $this->resultFunction();
 
-            static::assertEquals($f($a), ok($a)->andThen($f), $this->message());
+            static::assertSameResult($f($a), ok($a)->andThen($f), $this->message());
         });
     }
 
     public function testMonadRightIdentity(): void
     {
         $this->forAll(function (Result $m): void {
-            static::assertEquals($m, $m->andThen(static fn(mixed $x): Ok => ok($x)), $this->message());
+            static::assertSameResult($m, $m->andThen(static fn(mixed $x): Ok => ok($x)), $this->message());
         });
     }
 
@@ -88,12 +87,64 @@ final class LawsTest extends TestCase
             $f = $this->resultFunction();
             $g = $this->resultFunction();
 
-            static::assertEquals(
+            static::assertSameResult(
                 $m->andThen($f)->andThen($g),
                 $m->andThen(static fn(mixed $x): Result => $f($x)->andThen($g)),
                 $this->message(),
             );
         });
+    }
+
+    public function testMapErrIdentity(): void
+    {
+        $this->forAll(function (Result $m): void {
+            static::assertSameResult($m, $m->mapErr(static fn(mixed $e): mixed => $e), $this->message());
+        });
+    }
+
+    public function testMapErrComposition(): void
+    {
+        $this->forAll(function (Result $m): void {
+            $f = $this->valueFunction();
+            $g = $this->valueFunction();
+
+            static::assertSameResult(
+                $m->mapErr($f)->mapErr($g),
+                $m->mapErr(static fn(mixed $e): mixed => $g($f($e))),
+                $this->message(),
+            );
+        });
+    }
+
+    public function testCatchIsAnOrElseFilteredByType(): void
+    {
+        for ($i = 0; $i < self::RUNS; $i++) {
+            $m = match ($this->random->getInt(0, 3)) {
+                0 => err(new NotFound()),
+                1 => err(ConfigError::BadPort),
+                2 => err(ConfigError::InvalidJson),
+                default => $this->anyResult(),
+            };
+            $type = $this->random->getInt(0, 1) === 0 ? NotFound::class : ConfigError::BadPort;
+            $salt = $this->random->getInt(0, 1_000);
+            $f = static fn(mixed $e): Result => ($salt % 2) === 0 ? ok($salt) : err($salt);
+            $matches = static fn(mixed $e): bool => is_string($type) ? $e instanceof $type : $e === $type;
+
+            $caught = $m->catch($type, $f);
+            static::assertSameResult($m->orElse(static fn(mixed $e): Result => $matches($e)
+                ? $f($e)
+                : err($e)), $caught, $this->message());
+            if ($m->isOk() || !$matches($m->error)) {
+                static::assertSame($m, $caught, $this->message());
+            }
+        }
+    }
+
+    public function testSameResultIsStrict(): void
+    {
+        $this->expectException(ExpectationFailedException::class);
+
+        static::assertSameResult(ok(null), ok(false));
     }
 
     public function testOrElseIsAndThenOnTheErrorSide(): void
@@ -102,7 +153,7 @@ final class LawsTest extends TestCase
             $f = $this->resultFunction();
             $swap = static fn(Result $r): Result => $r->match(ok: err(...), err: ok(...));
 
-            static::assertEquals(
+            static::assertSameResult(
                 $swap($swap($m)->andThen($f)),
                 $m->orElse(static fn(mixed $e): Result => $swap($f($e))),
                 $this->message(),
@@ -125,7 +176,7 @@ final class LawsTest extends TestCase
             $p = $this->predicate();
             $f = $this->valueFunction();
 
-            static::assertEquals($m->andThen(static fn(mixed $x): Result => $p($x)
+            static::assertSameResult($m->andThen(static fn(mixed $x): Result => $p($x)
                 ? ok($x)
                 : err($f($x))), $m->ensure($p, $f), $this->message());
         });
@@ -143,80 +194,12 @@ final class LawsTest extends TestCase
             $all = all($results);
 
             static::assertSame($errors === [], $all->isOk(), $this->message());
+            static::assertSame(count($results), count($values) + count($errors), $this->message());
             static::assertSame(
                 $errors === [] ? $values : $errors[array_key_first($errors)],
                 $all->isOk() ? $all->value : $all->error,
                 $this->message(),
             );
         }
-    }
-
-    /**
-     * @param Closure(Result<mixed, mixed>): void $property
-     */
-    private function forAll(Closure $property): void
-    {
-        for ($i = 0; $i < self::RUNS; $i++) {
-            $property($this->anyResult());
-        }
-    }
-
-    /**
-     * @return Result<mixed, mixed>
-     */
-    private function anyResult(): Result
-    {
-        return $this->random->getInt(0, 1) === 0 ? ok($this->value()) : err($this->value());
-    }
-
-    private function value(): mixed
-    {
-        return match ($this->random->getInt(0, 4)) {
-            0 => $this->random->getInt(-1_000, 1_000),
-            1 => bin2hex($this->random->getBytes($this->random->getInt(1, 4))),
-            2 => null,
-            3 => $this->random->getInt(0, 1) === 1,
-            default => [$this->random->getInt(0, 9), 'k' => $this->random->getInt(0, 9)],
-        };
-    }
-
-    /**
-     * @return Closure(mixed): mixed
-     */
-    private function valueFunction(): Closure
-    {
-        $salt = $this->random->getInt(0, 1_000);
-
-        return match ($this->random->getInt(0, 2)) {
-            0 => static fn(mixed $x): string => $salt . '|' . json_encode($x, JSON_THROW_ON_ERROR),
-            1 => static fn(mixed $x): string => $salt . ':' . serialize($x),
-            default => static fn(): int => $salt,
-        };
-    }
-
-    /**
-     * @return Closure(mixed): Result<mixed, mixed>
-     */
-    private function resultFunction(): Closure
-    {
-        $f = $this->valueFunction();
-        $failsOn = $this->random->getInt(0, 2);
-
-        return static fn(mixed $x): Result => (crc32(serialize($x)) % 3) === $failsOn ? err($f($x)) : ok($f($x));
-    }
-
-    /**
-     * @return Closure(mixed): bool
-     */
-    private function predicate(): Closure
-    {
-        $passesOn = $this->random->getInt(0, 2);
-
-        return static fn(mixed $x): bool => (crc32(serialize($x)) % 3) !== $passesOn;
-    }
-
-    private function message(): string
-    {
-        return "law failed; replay with RESULT_LAWS_SEED={$this->seed}";
     }
 }

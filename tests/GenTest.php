@@ -22,6 +22,8 @@ use function Plumber\Result\ok;
 #[CoversClass(Err::class)]
 final class GenTest extends TestCase
 {
+    use AssertsResults;
+
     public function testGenUnwrapsEveryOk(): void
     {
         $result = gen(
@@ -33,7 +35,7 @@ final class GenTest extends TestCase
             },
         );
 
-        static::assertEquals(ok(42), $result);
+        static::assertSameResult(ok(42), $result);
     }
 
     public function testGenStopsAtTheFirstErr(): void
@@ -49,7 +51,7 @@ final class GenTest extends TestCase
             },
         );
 
-        static::assertEquals(err('first'), $result);
+        static::assertSameResult(err('first'), $result);
         static::assertFalse($reached);
     }
 
@@ -61,7 +63,7 @@ final class GenTest extends TestCase
             return err("failed after {$n}");
         });
 
-        static::assertEquals(err('failed after 1'), $result);
+        static::assertSameResult(err('failed after 1'), $result);
     }
 
     public function testGenRunsFinallyBeforeReturning(): void
@@ -81,7 +83,7 @@ final class GenTest extends TestCase
         );
         $log[] = 'returned';
 
-        static::assertEquals(err('fail'), $result);
+        static::assertSameResult(err('fail'), $result);
         static::assertSame(['open', 'close', 'returned'], $log);
     }
 
@@ -109,10 +111,22 @@ final class GenTest extends TestCase
         });
     }
 
+    public function testGenAcceptsABareYieldOfAnErr(): void
+    {
+        // Tolerated, though `yield from $result->bind()` is the intended form.
+        $result = gen(static function (): Generator {
+            yield err('bare');
+
+            return ok(1);
+        });
+
+        static::assertSameResult(err('bare'), $result);
+    }
+
     public function testResumingAfterAnErrIsADefect(): void
     {
         $generator = err('e')->bind();
-        static::assertEquals(err('e'), $generator->current());
+        static::assertSameResult(err('e'), $generator->current());
 
         $this->expectException(GeneratorError::class);
         $generator->next();

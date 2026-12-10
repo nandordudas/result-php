@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Plumber\Result\Tests;
 
-use ArrayIterator;
-use Generator;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -16,74 +14,29 @@ use Plumber\Result\Exception\UnwrapError;
 use Plumber\Result\Ok;
 use Plumber\Result\Result;
 
-use function Plumber\Result\all;
 use function Plumber\Result\assert_err;
 use function Plumber\Result\assert_ok;
 use function Plumber\Result\err;
 use function Plumber\Result\from_array;
 use function Plumber\Result\is_result_array;
 use function Plumber\Result\ok;
-use function Plumber\Result\partition;
 use function Plumber\Result\try_catch;
 
 #[CoversFunction('Plumber\Result\ok')]
 #[CoversFunction('Plumber\Result\err')]
-#[CoversFunction('Plumber\Result\all')]
-#[CoversFunction('Plumber\Result\partition')]
 #[CoversFunction('Plumber\Result\assert_ok')]
 #[CoversFunction('Plumber\Result\assert_err')]
 #[CoversFunction('Plumber\Result\is_result_array')]
 #[CoversFunction('Plumber\Result\from_array')]
 final class FunctionsTest extends TestCase
 {
+    use AssertsResults;
+
     public function testConstructors(): void
     {
-        static::assertEquals(new Ok(1), ok(1));
-        static::assertEquals(new Ok(null), ok());
-        static::assertEquals(new Err('e'), err('e'));
-    }
-
-    public function testAllCollectsValuesAndKeepsKeys(): void
-    {
-        static::assertEquals(ok([1, 2]), all([ok(1), ok(2)]));
-        static::assertEquals(ok(['a' => 1, 'b' => 2]), all(['a' => ok(1), 'b' => ok(2)]));
-        static::assertEquals(ok([]), all(self::noResults()));
-        static::assertEquals(ok([5]), all(new ArrayIterator([ok(5)])));
-    }
-
-    public function testAllReturnsTheFirstErr(): void
-    {
-        $first = err('first');
-
-        static::assertSame($first, all([ok(1), $first, err('second')]));
-    }
-
-    public function testAllStopsReadingAtTheFirstErr(): void
-    {
-        $read = [];
-
-        static::assertEquals(err('stop'), all(self::recordReads($read)));
-        static::assertSame([0, 1], $read);
-    }
-
-    public function testPartitionSplitsValuesAndErrorsUnderTheirKeys(): void
-    {
-        static::assertSame([[1, 2], []], partition([ok(1), ok(2)]));
-        static::assertSame([[0 => 1, 2 => 3], [1 => 'a']], partition([ok(1), err('a'), ok(3)]));
-        static::assertSame(
-            [['email' => 'x@y.z'], ['age' => 'too young', 'name' => 'empty']],
-            partition(['email' => ok('x@y.z'), 'age' => err('too young'), 'name' => err('empty')]),
-        );
-        static::assertSame([[], []], partition(self::noResults()));
-        static::assertSame([[5], []], partition(new ArrayIterator([ok(5)])));
-    }
-
-    public function testPartitionReadsEveryResult(): void
-    {
-        $read = [];
-
-        static::assertSame([[0 => 1, 2 => 3], [1 => 'stop']], partition(self::recordReads($read)));
-        static::assertSame([0, 1, 2], $read);
+        static::assertSameResult(new Ok(1), ok(1));
+        static::assertSameResult(new Ok(null), ok());
+        static::assertSameResult(new Err('e'), err('e'));
     }
 
     public function testAssertOk(): void
@@ -148,14 +101,14 @@ final class FunctionsTest extends TestCase
                 flags: JSON_THROW_ON_ERROR,
             );
             static::assertTrue(is_result_array($json));
-            static::assertEquals($result, from_array($json));
+            static::assertSameResult($result, from_array($json));
         }
     }
 
     public function testFromArrayRoundTripsThroughToArray(): void
     {
         foreach ([ok(['port' => 8080]), err('InvalidJson')] as $result) {
-            static::assertEquals($result, from_array($result->toArray()));
+            static::assertSameResult($result, from_array($result->toArray()));
         }
     }
 
@@ -177,29 +130,6 @@ final class FunctionsTest extends TestCase
     {
         /** @var array{ok: true, value: int} */
         return json_decode('{"ok": true}', associative: true, flags: JSON_THROW_ON_ERROR);
-    }
-
-    /**
-     * @param list<int> $read
-     *
-     * @param-out list<int> $read
-     *
-     * @return Generator<int, Result<int, string>>
-     */
-    private static function recordReads(array &$read): Generator
-    {
-        foreach ([ok(1), err('stop'), ok(3)] as $i => $result) {
-            $read[] = $i;
-            yield $result;
-        }
-    }
-
-    /**
-     * @return list<Result<int, string>>
-     */
-    private static function noResults(): array
-    {
-        return [];
     }
 
     public function testResultInterfaceIsImplementedByBoth(): void
