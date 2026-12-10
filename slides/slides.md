@@ -298,13 +298,13 @@ PHP builds the backtrace of the **whole** call stack when an exception is constr
 
 | Per expected failure | depth 0 | depth 25 | depth 50 |
 | --- | --- | --- | --- |
-| `throw` + `catch` | 0.49 µs | 2.37 µs | 4.14 µs |
-| `return err(Enum::Case)` | 0.14 µs | 0.14 µs | 0.15 µs |
-| **`err()` is faster by** | **3.6×** | **17×** | **28×** |
+| `throw` + `catch` | 0.26 µs | 1.22 µs | 2.15 µs |
+| `return err(Enum::Case)` | 0.07 µs | 0.07 µs | 0.08 µs |
+| **`err()` is faster by** | **3.7×** | **16×** | **28×** |
 
 <v-click>
 
-On the happy path a Result adds ~0.6 µs per request. Avoid exceptions at the source (`json_decode()` + `json_last_error()`), and failures get cheaper than successes.
+On the happy path a Result adds ~0.3–0.4 µs per request. Avoid exceptions at the source (`json_decode()` + `json_last_error()`), and failures get cheaper than successes.
 
 <div class="text-sm opacity-60 mt-2">PHP 8.5.13, OPcache on, JIT off, Apple M5. <code>composer bench</code></div>
 

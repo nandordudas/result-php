@@ -5,7 +5,9 @@
     "runner.file_pattern": "*Bench.php",
     "runner.php_config": {
         "opcache.enable_cli": 1,
-        "zend.assertions": -1
+        "zend.assertions": -1,
+        "pcov.enabled": 0,
+        "xdebug.mode": "off"
     },
     "runner.revs": 1000,
     "runner.iterations": 10,
