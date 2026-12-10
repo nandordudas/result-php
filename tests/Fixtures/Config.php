@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Tests\Fixtures;
+namespace Plumber\Result\Tests\Fixtures;
 
 final readonly class Config
 {

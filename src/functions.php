@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result;
+namespace Plumber\Result;
 
 use Exception;
 use Generator;
-use NandorDudas\Result\Exception\GeneratorError;
-use NandorDudas\Result\Exception\InvalidArgumentException;
-use NandorDudas\Result\Exception\UnwrapError;
 use NoDiscard;
+use Plumber\Result\Exception\GeneratorError;
+use Plumber\Result\Exception\InvalidArgumentException;
+use Plumber\Result\Exception\UnwrapError;
 
 /**
  * Success.

@@ -25,6 +25,6 @@ The failed write into a missing directory left no temporary file behind.
 
 ## Source
 
-[`examples/files.php`](https://github.com/nandordudas/result-php/blob/main/examples/files.php), run in CI by `tests/ExamplesTest.php`:
+[`examples/files.php`](https://github.com/plumberphp/result-php/blob/main/examples/files.php), run in CI by `tests/ExamplesTest.php`:
 
 <<< @/../examples/files.php

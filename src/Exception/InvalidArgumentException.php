@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Exception;
+namespace Plumber\Result\Exception;
 
 /**
  * `from_array()` got an array that is not `['ok' => true, 'value' => …]` or

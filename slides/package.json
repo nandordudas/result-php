@@ -3,7 +3,7 @@
   "type": "module",
   "private": true,
   "packageManager": "pnpm@12.26.0",
-  "description": "Slidev deck for nandordudas/result-php, published at https://nandordudas.github.io/result-php/slides/. Not part of the Composer package.",
+  "description": "Slidev deck for plumberphp/result-php, published at https://plumberphp.github.io/result-php/slides/. Not part of the Composer package.",
   "scripts": {
     "dev": "slidev --open",
     "build": "slidev build --base /result-php/slides/ --out ../docs/.vitepress/dist/slides",

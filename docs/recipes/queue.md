@@ -23,6 +23,6 @@ malformed reply: not a thumbnail
 
 ## Source
 
-[`examples/queue.php`](https://github.com/nandordudas/result-php/blob/main/examples/queue.php), run in CI by `tests/ExamplesTest.php`:
+[`examples/queue.php`](https://github.com/plumberphp/result-php/blob/main/examples/queue.php), run in CI by `tests/ExamplesTest.php`:
 
 <<< @/../examples/queue.php

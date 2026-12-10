@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Benchmarks;
+namespace Plumber\Result\Benchmarks;
 
-use NandorDudas\Result\Result;
+use Plumber\Result\Result;
 
-use function NandorDudas\Result\ok;
+use function Plumber\Result\ok;
 
 /**
  * The price of the happy path: plain code against a Result chain doing the same work.

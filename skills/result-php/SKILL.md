@@ -1,6 +1,6 @@
 ---
 name: result-php
-description: Applies the nandordudas/result-php library (typed Result<T, E>, Ok/Err, gen() with bind()) in PHP 8.5. Use when writing or reviewing PHP code that returns, chains or handles a Result; when converting try/catch or false/null-returning code to Result; when designing a function's error types (enums, readonly classes); or when a Result crosses a JSON, queue, cache, HTTP or UI boundary.
+description: Applies the plumberphp/result-php library (typed Result<T, E>, Ok/Err, gen() with bind()) in PHP 8.5. Use when writing or reviewing PHP code that returns, chains or handles a Result; when converting try/catch or false/null-returning code to Result; when designing a function's error types (enums, readonly classes); or when a Result crosses a JSON, queue, cache, HTTP or UI boundary.
 metadata:
   author: Nandor Dudas
   version: '2026.12.07'
@@ -8,7 +8,7 @@ metadata:
 
 # result-php
 
-`nandordudas/result-php` puts failures in the type. Two words decide every choice:
+`plumberphp/result-php` puts failures in the type. Two words decide every choice:
 
 - **Expected failure**: something the caller can act on (invalid input, not found, conflict, timeout). Return `err(…)` with an enum case or a small readonly class.
 - **Defect**: a bug or a broken invariant. `throw`. The library never catches it: `gen()`, `all()` and the methods catch nothing, and `try_catch()` catches `\Exception` only, never `\Error`.
@@ -19,11 +19,11 @@ Read the references when the task needs them:
 - [references/migration.md](references/migration.md): converting existing throwing, `false`- or `null`-returning code.
 - [references/recipes.md](references/recipes.md): HTTP client with retry, PDO transactions, files, form validation and controllers, queues and JSON.
 
-Everything is in the `NandorDudas\Result` namespace:
+Everything is in the `Plumber\Result` namespace:
 
 ```php
-use NandorDudas\Result\{Err, Ok, Result};
-use function NandorDudas\Result\{all, err, gen, ok, try_catch};
+use Plumber\Result\{Err, Ok, Result};
+use function Plumber\Result\{all, err, gen, ok, try_catch};
 ```
 
 ## Writing a function that can fail

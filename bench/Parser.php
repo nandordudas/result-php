@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Benchmarks;
+namespace Plumber\Result\Benchmarks;
 
 use InvalidArgumentException;
-use NandorDudas\Result\Result;
+use Plumber\Result\Result;
 
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\ok;
+use function Plumber\Result\err;
+use function Plumber\Result\ok;
 
 /**
  * The same integer parser in both styles, shared by the micro-benchmarks.

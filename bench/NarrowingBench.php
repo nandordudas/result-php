@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Benchmarks;
+namespace Plumber\Result\Benchmarks;
 
-use NandorDudas\Result\Ok;
-use NandorDudas\Result\Result;
 use PhpBench\Attributes\BeforeMethods;
+use Plumber\Result\Ok;
+use Plumber\Result\Result;
 
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\ok;
+use function Plumber\Result\err;
+use function Plumber\Result\ok;
 
 /**
  * Counting the Ok values of 64 results: `instanceof` against the `isOk()` method call.

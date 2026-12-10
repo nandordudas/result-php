@@ -1,7 +1,7 @@
 # Getting started
 
 ```sh
-composer require nandordudas/result-php
+composer require plumberphp/result-php
 ```
 
 PHP ≥ 8.5. There are no runtime dependencies.
@@ -11,8 +11,8 @@ PHP ≥ 8.5. There are no runtime dependencies.
 Return a `Result` and put both types in the docblock:
 
 ```php
-use NandorDudas\Result\Result;
-use function NandorDudas\Result\{err, ok};
+use Plumber\Result\Result;
+use function Plumber\Result\{err, ok};
 
 /** @return Result<int, NotFound> */
 function find_user_id(string $name): Result
@@ -95,7 +95,7 @@ listening on 3000
 invalid config: PortOutOfRange
 ```
 
-The file is [`examples/parse-config.php`](https://github.com/nandordudas/result-php/blob/main/examples/parse-config.php). `tests/ExamplesTest.php` runs it in CI and compares the output, so this page can't drift from the library.
+The file is [`examples/parse-config.php`](https://github.com/plumberphp/result-php/blob/main/examples/parse-config.php). `tests/ExamplesTest.php` runs it in CI and compares the output, so this page can't drift from the library.
 
 ## Next
 

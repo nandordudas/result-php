@@ -21,6 +21,6 @@ A layered signup flow: **validation → service → HTTP controller**. Each laye
 
 ## Source
 
-[`examples/signup.php`](https://github.com/nandordudas/result-php/blob/main/examples/signup.php), run in CI by `tests/ExamplesTest.php`:
+[`examples/signup.php`](https://github.com/plumberphp/result-php/blob/main/examples/signup.php), run in CI by `tests/ExamplesTest.php`:
 
 <<< @/../examples/signup.php

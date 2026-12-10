@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Tests;
+namespace Plumber\Result\Tests;
 
-use NandorDudas\Result\Err;
-use NandorDudas\Result\Exception\ResultException;
-use NandorDudas\Result\Exception\UnwrapError;
-use NandorDudas\Result\Ok;
-use NandorDudas\Result\Result;
-use NandorDudas\Result\Tests\Fixtures\ConfigError;
-use NandorDudas\Result\Tests\Fixtures\NotFound;
-use NandorDudas\Result\Tests\Fixtures\Timeout;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Plumber\Result\Err;
+use Plumber\Result\Exception\ResultException;
+use Plumber\Result\Exception\UnwrapError;
+use Plumber\Result\Ok;
+use Plumber\Result\Result;
+use Plumber\Result\Tests\Fixtures\ConfigError;
+use Plumber\Result\Tests\Fixtures\NotFound;
+use Plumber\Result\Tests\Fixtures\Timeout;
 
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\ok;
+use function Plumber\Result\err;
+use function Plumber\Result\ok;
 
 #[CoversClass(Ok::class)]
 #[CoversClass(Err::class)]

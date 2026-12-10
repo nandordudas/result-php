@@ -7,7 +7,7 @@
     "output": ".archify/sequence-queue-20261206-224313/queue.html",
     "quality_profile": "showcase",
     "repository": {
-      "url": "https://github.com/nandordudas/result-php.git",
+      "url": "https://github.com/plumberphp/result-php.git",
       "provider": "github",
       "link_mode": "web",
       "revision": "fa8f09c39067bba8de549c57f46319c937d984cf"

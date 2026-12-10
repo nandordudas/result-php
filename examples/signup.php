@@ -6,16 +6,16 @@ declare(strict_types=1);
 // and the controller maps every one of them to a status code with a single match.
 // Run: php examples/signup.php
 
-namespace NandorDudas\Result\Examples\Signup;
+namespace Plumber\Result\Examples\Signup;
 
 use Exception;
-use NandorDudas\Result\Result;
+use Plumber\Result\Result;
 use RuntimeException;
 
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\ok;
-use function NandorDudas\Result\partition;
-use function NandorDudas\Result\try_catch;
+use function Plumber\Result\err;
+use function Plumber\Result\ok;
+use function Plumber\Result\partition;
+use function Plumber\Result\try_catch;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 

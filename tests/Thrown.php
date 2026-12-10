@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Tests;
+namespace Plumber\Result\Tests;
 
-use NandorDudas\Result\Exception\UnwrapError;
 use PHPUnit\Framework\AssertionFailedError;
+use Plumber\Result\Exception\UnwrapError;
 
 /**
  * Runs `$f` and returns the `UnwrapError` it throws, so a test can inspect `$cause`.

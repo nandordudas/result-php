@@ -1,6 +1,6 @@
 # API reference
 
-Namespace `NandorDudas\Result`. Import the functions with `use function NandorDudas\Result\{ok, err, …};`.
+Namespace `Plumber\Result`. Import the functions with `use function Plumber\Result\{ok, err, …};`.
 
 ## Types
 
@@ -32,7 +32,7 @@ Implemented only by `Ok` and `Err`. Both are `final readonly` and immutable. A m
 
 So `ok(1)->map(fn ($n) => $n * 2)` is an `Ok<int>`, and code after `$err->unwrap()` is unreachable for the analyzers.
 
-## Exceptions (`NandorDudas\Result\Exception`)
+## Exceptions (`Plumber\Result\Exception`)
 
 Everything the library throws implements the marker interface `ResultException` (`extends \Throwable`).
 
@@ -87,7 +87,7 @@ Everything the library throws implements the marker interface `ResultException` 
 
 ## Laws
 
-[`tests/LawsTest.php`](https://github.com/nandordudas/result-php/blob/main/tests/LawsTest.php) checks these on generated values (set `RESULT_LAWS_SEED` to replay a run):
+[`tests/LawsTest.php`](https://github.com/plumberphp/result-php/blob/main/tests/LawsTest.php) checks these on generated values (set `RESULT_LAWS_SEED` to replay a run):
 
 - functor identity: `$r->map(fn ($x) => $x) == $r`
 - functor composition: `$r->map($f)->map($g) == $r->map(fn ($x) => $g($f($x)))`

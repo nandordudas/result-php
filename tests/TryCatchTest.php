@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Tests;
+namespace Plumber\Result\Tests;
 
 use Exception;
 use JsonException;
-use NandorDudas\Result\Err;
-use NandorDudas\Result\Ok;
-use NandorDudas\Result\Tests\Fixtures\ConfigError;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\TestCase;
+use Plumber\Result\Err;
+use Plumber\Result\Ok;
+use Plumber\Result\Tests\Fixtures\ConfigError;
 use RuntimeException;
 use TypeError;
 
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\ok;
-use function NandorDudas\Result\try_catch;
+use function Plumber\Result\err;
+use function Plumber\Result\ok;
+use function Plumber\Result\try_catch;
 
-#[CoversFunction('NandorDudas\Result\try_catch')]
+#[CoversFunction('Plumber\Result\try_catch')]
 final class TryCatchTest extends TestCase
 {
     public function testTryCatchReturnsTheValue(): void

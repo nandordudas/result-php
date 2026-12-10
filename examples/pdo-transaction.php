@@ -6,18 +6,18 @@ declare(strict_types=1);
 // propagating. The transfer runs several dependent steps, the case gen() is made for.
 // Run: php examples/pdo-transaction.php
 
-namespace NandorDudas\Result\Examples\Transaction;
+namespace Plumber\Result\Examples\Transaction;
 
 use Generator;
 use LogicException;
-use NandorDudas\Result\Err;
-use NandorDudas\Result\Result;
 use PDO;
 use PDOStatement;
+use Plumber\Result\Err;
+use Plumber\Result\Result;
 
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\gen;
-use function NandorDudas\Result\ok;
+use function Plumber\Result\err;
+use function Plumber\Result\gen;
+use function Plumber\Result\ok;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 

@@ -50,7 +50,7 @@ Unlike result-ts, the static type does **not** drop the handled case. PHPStan ca
 
 ## Handling all of them: native `match`
 
-From [`examples/transfer.php`](https://github.com/nandordudas/result-php/blob/main/examples/transfer.php):
+From [`examples/transfer.php`](https://github.com/plumberphp/result-php/blob/main/examples/transfer.php):
 
 <<< @/../examples/transfer.php#handle
 

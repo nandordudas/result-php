@@ -1,6 +1,6 @@
 # Recipes
 
-Each is condensed from a runnable file in the repository's `examples/` (full versions on https://nandordudas.github.io/result-php/recipes/forms).
+Each is condensed from a runnable file in the repository's `examples/` (full versions on https://plumberphp.github.io/result-php/recipes/forms).
 
 ## HTTP client: typed failures, retry only what's transient
 

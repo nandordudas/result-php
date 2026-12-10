@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Benchmarks;
+namespace Plumber\Result\Benchmarks;
 
 use Exception;
 use Generator;
 use PhpBench\Attributes\ParamProviders;
 use PhpBench\Attributes\Revs;
 
-use function NandorDudas\Result\err;
+use function Plumber\Result\err;
 
 /**
  * What an Err carries. An exception captures the stack when it is constructed, even when it is

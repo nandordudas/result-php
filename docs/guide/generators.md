@@ -4,7 +4,7 @@ A chain of `andThen` calls gets hard to read once later steps need earlier value
 
 <<< @/../examples/transfer.php#transfer
 
-The full file runs in CI: [`examples/transfer.php`](https://github.com/nandordudas/result-php/blob/main/examples/transfer.php).
+The full file runs in CI: [`examples/transfer.php`](https://github.com/plumberphp/result-php/blob/main/examples/transfer.php).
 
 ## How it works
 

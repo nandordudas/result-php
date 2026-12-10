@@ -1,12 +1,12 @@
 import { defineConfig } from 'vitepress'
 
-const repo = 'https://github.com/nandordudas/result-php'
-const packagist = 'https://packagist.org/packages/nandordudas/result-php'
+const repo = 'https://github.com/plumberphp/result-php'
+const packagist = 'https://packagist.org/packages/plumberphp/result-php'
 
 export default defineConfig({
   title: 'result-php',
   description: 'Typed Result<T, E> for PHP 8.5: generator do-notation, #[\\NoDiscard], enum and class errors, generics for PHPStan and Mago.',
-  base: '/result-php/', // GitHub Pages project site: https://nandordudas.github.io/result-php/
+  base: '/result-php/', // GitHub Pages project site: https://plumberphp.github.io/result-php/
   lang: 'en-US',
   cleanUrls: true,
   lastUpdated: true,
@@ -26,7 +26,7 @@ export default defineConfig({
       { text: 'Guide', link: '/guide/getting-started', activeMatch: '/guide/' },
       { text: 'Recipes', link: '/recipes/forms', activeMatch: '/recipes/' },
       { text: 'API', link: '/reference/api', activeMatch: '/reference/' },
-      { text: 'Slides', link: 'https://nandordudas.github.io/result-php/slides/' },
+      { text: 'Slides', link: 'https://plumberphp.github.io/result-php/slides/' },
       { text: 'Packagist', link: packagist },
       { text: 'result-ts', link: 'https://nandordudas.github.io/result-ts/' },
     ],

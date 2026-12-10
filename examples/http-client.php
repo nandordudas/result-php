@@ -6,15 +6,15 @@ declare(strict_types=1);
 // A retry helper retries only what the error type says is transient.
 // Run: php examples/http-client.php
 
-namespace NandorDudas\Result\Examples\Http;
+namespace Plumber\Result\Examples\Http;
 
 use Exception;
-use NandorDudas\Result\Result;
+use Plumber\Result\Result;
 use RuntimeException;
 
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\ok;
-use function NandorDudas\Result\try_catch;
+use function Plumber\Result\err;
+use function Plumber\Result\ok;
+use function Plumber\Result\try_catch;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 

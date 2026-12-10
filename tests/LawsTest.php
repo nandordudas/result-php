@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Tests;
+namespace Plumber\Result\Tests;
 
 use Closure;
-use NandorDudas\Result\Err;
-use NandorDudas\Result\Ok;
-use NandorDudas\Result\Result;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\TestCase;
+use Plumber\Result\Err;
+use Plumber\Result\Ok;
+use Plumber\Result\Result;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 
-use function NandorDudas\Result\all;
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\ok;
-use function NandorDudas\Result\partition;
+use function Plumber\Result\all;
+use function Plumber\Result\err;
+use function Plumber\Result\ok;
+use function Plumber\Result\partition;
 
 /**
  * Functor and monad laws over generated values and functions (the counterpart of result-ts's
@@ -25,8 +25,8 @@ use function NandorDudas\Result\partition;
  */
 #[CoversClass(Ok::class)]
 #[CoversClass(Err::class)]
-#[CoversFunction('NandorDudas\Result\all')]
-#[CoversFunction('NandorDudas\Result\partition')]
+#[CoversFunction('Plumber\Result\all')]
+#[CoversFunction('Plumber\Result\partition')]
 final class LawsTest extends TestCase
 {
     private const int RUNS = 300;

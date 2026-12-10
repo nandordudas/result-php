@@ -7,7 +7,7 @@
     "output": ".archify/architecture-result-flow-20261206-224313/result-flow.html",
     "quality_profile": "showcase",
     "repository": {
-      "url": "https://github.com/nandordudas/result-php.git",
+      "url": "https://github.com/plumberphp/result-php.git",
       "provider": "github",
       "link_mode": "web",
       "revision": "23a07a7eea3edb32c3b9cfab3f24b152ddb63600"

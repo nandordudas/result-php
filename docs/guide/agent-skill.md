@@ -8,14 +8,14 @@ The repository ships an [agent skill](https://agentskills.io) that teaches codin
 
 ```sh [skills CLI]
 # from GitHub, for the agents you use (see `npx skills add --help`)
-npx skills add nandordudas/result-php
+npx skills add plumberphp/result-php
 ```
 
 ```sh [Composer]
 # the skill is included in the package
-composer require nandordudas/result-php
+composer require plumberphp/result-php
 mkdir -p .claude/skills
-ln -s ../../vendor/nandordudas/result-php/skills/result-php .claude/skills/result-php
+ln -s ../../vendor/plumberphp/result-php/skills/result-php .claude/skills/result-php
 ```
 
 :::

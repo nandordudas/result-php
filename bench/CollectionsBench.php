@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Benchmarks;
+namespace Plumber\Result\Benchmarks;
 
-use NandorDudas\Result\Result;
 use PhpBench\Attributes\BeforeMethods;
 use PhpBench\Attributes\Revs;
+use Plumber\Result\Result;
 
-use function NandorDudas\Result\all;
-use function NandorDudas\Result\ok;
+use function Plumber\Result\all;
+use function Plumber\Result\ok;
 
 /**
  * Collecting 1 000 Ok results into one: all() against a hand-written loop.

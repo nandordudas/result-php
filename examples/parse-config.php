@@ -5,15 +5,15 @@ declare(strict_types=1);
 // Turn throwing code into a Result, chain the steps that can fail, and handle both outcomes.
 // Run: php examples/parse-config.php
 
-namespace NandorDudas\Result\Examples;
+namespace Plumber\Result\Examples;
 
 use Exception;
 use JsonException;
-use NandorDudas\Result\Result;
+use Plumber\Result\Result;
 
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\ok;
-use function NandorDudas\Result\try_catch;
+use function Plumber\Result\err;
+use function Plumber\Result\ok;
+use function Plumber\Result\try_catch;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 

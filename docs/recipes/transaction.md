@@ -25,6 +25,6 @@ For a whole database layer built on the same rule (typed rows, constraint violat
 
 ## Source
 
-[`examples/pdo-transaction.php`](https://github.com/nandordudas/result-php/blob/main/examples/pdo-transaction.php), run in CI against an in-memory SQLite database:
+[`examples/pdo-transaction.php`](https://github.com/plumberphp/result-php/blob/main/examples/pdo-transaction.php), run in CI against an in-memory SQLite database:
 
 <<< @/../examples/pdo-transaction.php
