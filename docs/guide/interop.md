@@ -72,6 +72,6 @@ if (is_result_array($data)) {        // shape check: ['ok' => true, 'value' => â
 }
 ```
 
-`from_array` validates the shape and throws `Plumber\Result\Exception\InvalidArgumentException` if it's wrong. That's an `\Exception`, so `try_catch(fn () => from_array($data))` turns it into an `Err`. It doesn't check the payload's types. If the data is untrusted, validate it (for example with `andThen`).
+`from_array` validates the shape and throws `Plumber\Result\Exception\InvalidArgumentException` if it's wrong. That's an `\Exception`, so `try_catch(fn () => from_array($data))` turns it into an `Err`. `try_catch()` doesn't flatten, so that gives a `Result<Result<T, E>, Exception>`: flatten it with `->andThen(fn (Result $r): Result => $r)`. It doesn't check the payload's types. If the data is untrusted, validate it (for example with `andThen`).
 
-Enum errors serialize as their value only when they are backed enums. Pure enums can't be JSON-encoded, so map the error first: `->mapErr(fn (ConfigError $e) => $e->name)`.
+Enum errors serialize as their value only when they are backed enums. Pure enums can't be JSON-encoded, so map the error first: `->mapErr(fn (ConfigError $e) => $e->name)`. The same goes for a `Throwable` error, which encodes as `{}`: `->mapErr(fn (Throwable $e) => $e->getMessage())`.

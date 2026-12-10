@@ -11,7 +11,7 @@ The library is written for both analyzers and checked with both: PHPStan at `lev
 | `assert_ok($r)` / `assert_err($r)` narrowing | ✓ | ✓ |
 | `$r instanceof Ok` / `$r instanceof Err` narrowing | loses `T` / `E` (`mixed`) | `Ok` ✓; `Err`'s `->error` typed as `T` (wrong) |
 | `map` / `andThen` / `orElse` / `match` inference | ✓ | ✓ |
-| `catch` with an enum case or `class-string` | ✓ | ✓ |
+| `catch` with an enum case or `class-string` | ✓ (`E` keeps the handled type) | ✓ (`E` keeps the handled type) |
 | `gen()` closure inferred from the body | ✓ | needs a `@return Generator<…>` docblock |
 | Discarded result (`#[\NoDiscard]`) | error (cannot be ignored) | `unused-method-call` |
 | Sealed interface (`@phpstan-sealed Ok\|Err`) | ✓ | ✓ (`@psalm-inheritors`) |

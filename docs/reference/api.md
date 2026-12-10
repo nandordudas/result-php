@@ -38,8 +38,8 @@ Everything the library throws implements the marker interface `ResultException` 
 
 | Class | Extends | Thrown by | Kind |
 | --- | --- | --- | --- |
-| `UnwrapError` | `\Error` | `unwrap`, `expect`, `unwrapErr`, `assert_ok`, `assert_err` | defect. `public readonly mixed $cause` holds the unexpected error or value, and `getPrevious()` returns it when it's a `Throwable` |
-| `GeneratorError` | `\Error` | `gen()` when the body yields without `bind()`, or a generator resumed after an `Err` | defect |
+| `UnwrapError` | `\Error` | `unwrap`, `expect`, `unwrapErr`, `assert_ok`, `assert_err` | defect. `public readonly mixed $cause` holds the unexpected error or value, and `getPrevious()` returns it when it's a `Throwable`. The message never contains the payload (it may hold user data), so log `$cause` when you need it |
+| `GeneratorError` | `\Error` | `gen()` when the body yields anything but an `Err` (use `yield from $r->bind()`), or a generator resumed after an `Err` | defect |
 | `InvalidArgumentException` | `\InvalidArgumentException` | `from_array()` on a malformed shape | untrusted input, so `try_catch()` catches it |
 
 ## Functions
@@ -50,14 +50,14 @@ Everything the library throws implements the marker interface `ResultException` 
 | `err(E $error): Err<E>` | Expected failure. |
 | `try_catch(callable(): T $f, ?callable(Exception): E $onThrow = null): Result<T, E>` | `Ok($f())`, or `Err` of the caught `\Exception` (mapped by `$onThrow`). An `\Error` propagates. Without `$onThrow`, `E` is `Exception`. |
 | `gen(callable(): Generator<int, Err<E>, mixed, Result<T, F>> $body): Result<T, E\|F>` | Do-notation with `yield from $r->bind()`. See [Generators](../guide/generators.md). |
-| `all(iterable<K, Result<T, E>> $results): Result<array<K, T>, E>` | The first `Err`, or `Ok` of all values with their keys. Stops at the first `Err`. |
-| `partition(iterable<K, Result<T, E>> $results): array{array<K, T>, array<K, E>}` | `[$values, $errors]`, both under the original keys. Reads every result, unlike `all()`. Accepts generators. |
+| `all(iterable<K, Result<T, E>> $results): Result<array<K, T>, E>` | The first `Err`, or `Ok` of all values with their keys (`Result<list<T>, E>` for a list). Stops at the first `Err`. A generator that repeats a key keeps the last value for it. |
+| `partition(iterable<K, Result<T, E>> $results): array{array<K, T>, array<K, E>}` | `[$values, $errors]`, both under the original keys. Reads every result, unlike `all()`. Accepts generators; one that repeats a key keeps the last value or error for it. |
 | `assert_ok(Result<T, E> $r, string $message = 'Expected Ok, got Err'): void` | Throws `UnwrapError` unless `Ok`. Afterwards `$r` is `Ok<T>`. |
 | `assert_err(Result<T, E> $r, string $message = 'Expected Err, got Ok'): void` | Throws `UnwrapError` unless `Err`. Afterwards `$r` is `Err<E>`. |
 | `is_result_array(mixed $value): bool` | Shape check: `['ok' => true, 'value' => …]` or `['ok' => false, 'error' => …]`. |
 | `from_array(array{ok: true, value: T}\|array{ok: false, error: E} $array): Result<T, E>` | Rebuilds a result from `toArray()` or decoded JSON. Throws `Exception\InvalidArgumentException` on a malformed shape. |
 
-`ok`, `err`, `try_catch`, `gen`, `all`, `partition` and `from_array` are `#[\NoDiscard]`.
+`ok`, `err`, `try_catch`, `gen`, `all`, `partition`, `is_result_array` and `from_array` are `#[\NoDiscard]`.
 
 ## Methods of `Result<T, E>`
 
@@ -83,7 +83,11 @@ Everything the library throws implements the marker interface `ResultException` 
 | `toArray(): array` | `['ok' => true, 'value' => …]` | `['ok' => false, 'error' => …]` |
 | `jsonSerialize(): array` | same as `toArray()` | same as `toArray()` |
 
-`map`, `mapErr`, `andThen`, `ensure`, `orElse` and `catch` are `#[\NoDiscard]`: cast to `(void)` to discard on purpose.
+`isOk`, `isErr`, `map`, `mapErr`, `andThen`, `ensure`, `orElse`, `catch`, `unwrapOr`, `toArray` and `jsonSerialize` are `#[\NoDiscard]`: cast to `(void)` to discard on purpose.
+
+`catch()` does not narrow `E`: the result keeps the handled type, and a `$type` that can't occur in `E` is accepted (its handler never runs).
+
+`toArray()` and `jsonSerialize()` keep the payload as is. A `Throwable` error encodes as `{}` and a pure enum makes `json_encode()` fail, so map such errors with `mapErr()` first.
 
 ## Laws
 
@@ -97,4 +101,6 @@ Everything the library throws implements the marker interface `ResultException` 
 - `orElse` mirrors `andThen` on the error side: `err($e)->orElse($f) == $f($e)`
 - `ensure` with a passing predicate is identity: `$r->ensure(fn () => true, $f) === $r`
 - `ensure` is a filtering `andThen`: `$r->ensure($p, $f) == $r->andThen(fn ($x) => $p($x) ? ok($x) : err($f($x)))`
+- `mapErr` identity and composition, the same as `map` on the error side
+- `catch` is an `orElse` filtered by type, and passes anything else through as the same instance
 - `partition` agrees with `all`: `all($rs)` is `Ok` iff `partition($rs)[1] === []`, and then holds `partition($rs)[0]`; otherwise it holds the first error

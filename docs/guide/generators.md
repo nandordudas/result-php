@@ -37,7 +37,7 @@ A `yield` inside such a `finally` block makes PHP throw. Don't yield while clean
 
 ## Rules
 
-- Yield only through `yield from $result->bind()`. A plain `yield` throws `GeneratorError` (an `\Error`), because it's a bug.
+- Yield only through `yield from $result->bind()`. A plain `yield` of anything but an `Err` throws `GeneratorError` (an `\Error`), because it's a bug. (`yield $err` happens to stop the body like `bind()` does, but don't rely on it.)
 - The body returns a `Result`, not a bare value.
 - Exceptions are not caught. A throw inside the body propagates out of `gen()`.
 

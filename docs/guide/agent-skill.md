@@ -39,4 +39,4 @@ Ask your agent as usual. The skill triggers on Result-related work, for example:
 - "Migrate the checkout service from try/catch to result-php."
 - "Review this PR's error handling."
 
-The code samples in the skill are checked with PHPStan and Mago against the library.
+The skill's code samples are checked with PHPStan and Mago by hand when they change; the runnable code in `examples/` is checked on every build.

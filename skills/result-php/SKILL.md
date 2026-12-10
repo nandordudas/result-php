@@ -76,7 +76,7 @@ Done when: every expected failure is a type in `@return`, no `throw` remains on 
 
 ## Boundaries
 
-- **JSON, queues, caches, worker processes**: `json_encode($r)` or `$r->toArray()` give `{"ok":true,"value":…}` / `{"ok":false,"error":…}`. On receipt: `is_result_array($data)`, then `from_array($data)`. `from_array` checks the shape, not the payload's types: validate the value and error from untrusted senders.
+- **JSON, queues, caches, worker processes**: `json_encode($r)` or `$r->toArray()` give `{"ok":true,"value":…}` / `{"ok":false,"error":…}`. On receipt: `is_result_array($data)`, then `from_array($data)`. `from_array` checks the shape, not the payload's types: validate the value and error from untrusted senders. A `Throwable` error encodes as `{}` and a pure enum fails: `mapErr()` it first.
 - **Pure enums can't be JSON-encoded.** Use a backed enum, or `mapErr(fn (ConfigError $e) => $e->name)` first.
 - **Never send an internal error to a client.** `mapErr` it to a public shape first and log the original server-side.
 - **HTTP controllers**: `$r->match(ok: … 200/201 …, err: fn ($e) => match (true) { … })` turns each error type into a status code.
@@ -96,11 +96,11 @@ Done when: every expected failure is a type in `@return`, no `throw` remains on 
 
 ## Gotchas
 
-- Always `yield from $r->bind()`. `yield from $r` without `bind()` doesn't return the value, and a plain `yield` makes `gen()` throw `GeneratorError`.
+- Always `yield from $r->bind()`. `yield from $r` without `bind()` doesn't return the value, and a plain `yield` of anything but an `Err` makes `gen()` throw `GeneratorError`.
 - The `gen()` body returns a `Result` (`return ok($x)`), not a bare value.
 - `yield` inside a `finally` block of a `gen()` body makes PHP throw when the generator is destroyed early. Clean up without yielding.
 - `try_catch` without `$onThrow` gives `Result<T, Exception>`: an untyped error. Always pass a mapper outside of quick scripts.
-- `catch()` does not remove the handled type from `E` (PHPStan can't subtract from a union). Use `match` when exhaustiveness matters.
+- `catch()` does not remove the handled type from `E` (PHPStan can't subtract from a union), and accepts a type that can't occur in `E`. Use `match` when exhaustiveness matters.
 - PHPStan's discarded-`#[\NoDiscard]` error cannot be ignored with `@phpstan-ignore`; use `(void)`.
 - `inspect` / `inspectErr` callbacks are `callable(T): mixed`, so arrow functions are fine.
-- Performance: `err(Enum::Case)` costs ~0.15 µs at any stack depth; `throw` + `catch` costs 0.5–4 µs and grows with the stack. `gen()` adds ~0.3 µs per call over manual `isErr()` checks: use it for clarity, early returns in hot loops.
+- Performance: `err(Enum::Case)` costs ~0.07 µs at any stack depth; `throw` + `catch` costs 0.25–2 µs and grows with the stack. `gen()` adds ~0.2 µs per call over manual `isErr()` checks for two steps and beats a long `andThen` chain: use it for clarity, early returns in hot loops.

@@ -30,14 +30,14 @@ Immutable. A method that passes a result through returns the same instance (`$th
 | `err(E $error): Err<E>` | Expected failure. |
 | `try_catch(callable(): T $f, ?callable(Exception): E $onThrow = null): Result<T, E>` | `Ok($f())`, or `Err` of the caught `\Exception` mapped by `$onThrow` (rethrow inside it to let one through). `\Error` propagates. Without `$onThrow`, `E` is `Exception`. |
 | `gen(callable(): Generator<int, Err<E>, mixed, Result<T, F>> $body): Result<T, E\|F>` | Runs the body; each `yield from $r->bind()` returns the value on `Ok` or stops `gen()` with that `Err`. The body returns a Result. Plain `yield` → `GeneratorError`. Exceptions propagate. |
-| `all(iterable<K, Result<T, E>> $results): Result<array<K, T>, E>` | `Ok` of all values with their keys, or the first `Err` (stops reading there). Accepts generators. |
-| `partition(iterable<K, Result<T, E>> $results): array{array<K, T>, array<K, E>}` | `[$values, $errors]`, both under the original keys. Reads every result, unlike `all()`. Accepts generators. |
+| `all(iterable<K, Result<T, E>> $results): Result<array<K, T>, E>` | `Ok` of all values with their keys (`Result<list<T>, E>` for a list), or the first `Err` (stops reading there). Accepts generators; a repeated key keeps the last value. |
+| `partition(iterable<K, Result<T, E>> $results): array{array<K, T>, array<K, E>}` | `[$values, $errors]`, both under the original keys. Reads every result, unlike `all()`. Accepts generators; a repeated key keeps the last entry. |
 | `assert_ok(Result<T, E> $r, string $message = 'Expected Ok, got Err'): void` | Throws `UnwrapError` unless `Ok`. Afterwards `$r` is `Ok<T>`. |
 | `assert_err(Result<T, E> $r, string $message = 'Expected Err, got Ok'): void` | Throws `UnwrapError` unless `Err`. Afterwards `$r` is `Err<E>`. |
 | `is_result_array(mixed $value): bool` | Shape check: `['ok' => true, 'value' => …]` or `['ok' => false, 'error' => …]`. |
 | `from_array(array{ok: true, value: T}\|array{ok: false, error: E} $array): Result<T, E>` | Rebuilds a result from `toArray()` or decoded JSON. Malformed shape → `Exception\InvalidArgumentException`. Payload types are not checked. |
 
-`ok`, `err`, `try_catch`, `gen`, `all`, `partition`, `from_array` are `#[\NoDiscard]`.
+`ok`, `err`, `try_catch`, `gen`, `all`, `partition`, `is_result_array`, `from_array` are `#[\NoDiscard]`.
 
 ## Methods of `Result<T, E>`
 
@@ -63,7 +63,9 @@ Immutable. A method that passes a result through returns the same instance (`$th
 | `toArray(): array` | `['ok' => true, 'value' => …]` | `['ok' => false, 'error' => …]` |
 | `jsonSerialize(): array` | same as `toArray()` | same as `toArray()` |
 
-`map`, `mapErr`, `andThen`, `ensure`, `orElse`, `catch` are `#[\NoDiscard]`: cast to `(void)` to discard on purpose.
+`isOk`, `isErr`, `map`, `mapErr`, `andThen`, `ensure`, `orElse`, `catch`, `unwrapOr`, `toArray`, `jsonSerialize` are `#[\NoDiscard]`: cast to `(void)` to discard on purpose.
+
+`toArray()` / `jsonSerialize()` keep the payload as is: a `Throwable` error encodes as `{}`, a pure enum makes `json_encode()` fail. Map them with `mapErr()` first.
 
 ## Exceptions (`Plumber\Result\Exception`)
 
@@ -71,8 +73,8 @@ All implement the marker interface `ResultException`.
 
 | Class | Extends | Thrown by |
 | --- | --- | --- |
-| `UnwrapError` | `\Error` | `unwrap`, `expect`, `unwrapErr`, `assert_ok`, `assert_err`. `public readonly mixed $cause` is the unexpected error or value; `getPrevious()` returns it when it's a `Throwable`. |
-| `GeneratorError` | `\Error` | `gen()` when the body yields without `bind()`, or a generator resumed after an `Err`. |
+| `UnwrapError` | `\Error` | `unwrap`, `expect`, `unwrapErr`, `assert_ok`, `assert_err`. `public readonly mixed $cause` is the unexpected error or value; `getPrevious()` returns it when it's a `Throwable`. The message never contains the payload; log `$cause`. |
+| `GeneratorError` | `\Error` | `gen()` when the body yields anything but an `Err` (use `yield from $r->bind()`), or a generator resumed after an `Err`. |
 | `InvalidArgumentException` | `\InvalidArgumentException` | `from_array()` on a malformed shape. An `\Exception`, so `try_catch()` catches it. |
 
 ## Static analysis
