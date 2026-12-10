@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Tests;
+namespace Plumber\Result\Tests;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;

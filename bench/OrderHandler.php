@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Benchmarks;
+namespace Plumber\Result\Benchmarks;
 
 use Exception;
 use Generator;
 use JsonException;
-use NandorDudas\Result\Err;
-use NandorDudas\Result\Ok;
-use NandorDudas\Result\Result;
+use Plumber\Result\Err;
+use Plumber\Result\Ok;
+use Plumber\Result\Result;
 
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\gen;
-use function NandorDudas\Result\ok;
-use function NandorDudas\Result\try_catch;
+use function Plumber\Result\err;
+use function Plumber\Result\gen;
+use function Plumber\Result\ok;
+use function Plumber\Result\try_catch;
 
 /**
  * The order handler in four Result styles: decode a JSON order, validate three fields, return

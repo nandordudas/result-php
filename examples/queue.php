@@ -7,14 +7,14 @@ declare(strict_types=1);
 // from_array(), and validates the payload, because anything arriving over a pipe is untrusted.
 // Run: php examples/queue.php
 
-namespace NandorDudas\Result\Examples\Queue;
+namespace Plumber\Result\Examples\Queue;
 
-use NandorDudas\Result\Result;
+use Plumber\Result\Result;
 
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\from_array;
-use function NandorDudas\Result\is_result_array;
-use function NandorDudas\Result\ok;
+use function Plumber\Result\err;
+use function Plumber\Result\from_array;
+use function Plumber\Result\is_result_array;
+use function Plumber\Result\ok;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 

@@ -32,6 +32,6 @@ Blog post: published
 
 ## Source
 
-[`examples/state-machine.php`](https://github.com/nandordudas/result-php/blob/main/examples/state-machine.php), run in CI. The example needs `composer require nandordudas/state-machine`; result-php itself has no dependencies.
+[`examples/state-machine.php`](https://github.com/plumberphp/result-php/blob/main/examples/state-machine.php), run in CI. The example needs `composer require nandordudas/state-machine`; result-php itself has no dependencies.
 
 <<< @/../examples/state-machine.php

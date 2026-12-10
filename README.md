@@ -1,12 +1,12 @@
 # result-php
 
-[![CI](https://github.com/nandordudas/result-php/actions/workflows/ci.yml/badge.svg)](https://github.com/nandordudas/result-php/actions/workflows/ci.yml)
-[![Packagist](https://img.shields.io/packagist/v/nandordudas/result-php?color=10b981)](https://packagist.org/packages/nandordudas/result-php)
-[![PHP](https://img.shields.io/packagist/dependency-v/nandordudas/result-php/php)](./composer.json)
-[![license](https://img.shields.io/github/license/nandordudas/result-php)](./LICENSE)
-[![docs](https://img.shields.io/badge/docs-nandordudas.github.io%2Fresult--php-7c3aed)](https://nandordudas.github.io/result-php/)
+[![CI](https://github.com/plumberphp/result-php/actions/workflows/ci.yml/badge.svg)](https://github.com/plumberphp/result-php/actions/workflows/ci.yml)
+[![Packagist](https://img.shields.io/packagist/v/plumberphp/result-php?color=10b981)](https://packagist.org/packages/plumberphp/result-php)
+[![PHP](https://img.shields.io/packagist/dependency-v/plumberphp/result-php/php)](./composer.json)
+[![license](https://img.shields.io/github/license/plumberphp/result-php)](./LICENSE)
+[![docs](https://img.shields.io/badge/docs-plumberphp.github.io%2Fresult--php-7c3aed)](https://plumberphp.github.io/result-php/)
 
-**[Documentation →](https://nandordudas.github.io/result-php/)** guide and API reference.
+**[Documentation →](https://plumberphp.github.io/result-php/)** guide and API reference.
 
 Typed `Result<T, E>` for PHP 8.5. The PHP counterpart of [result-ts](https://github.com/nandordudas/result-ts).
 
@@ -32,7 +32,7 @@ Expected failures travel as typed `Err` values; defects keep throwing. Diagram s
 ## Install
 
 ```sh
-composer require nandordudas/result-php
+composer require plumberphp/result-php
 ```
 
 Requires PHP ≥ 8.5: `#[\NoDiscard]` and the `(void)` cast are 8.5 features.
@@ -40,8 +40,8 @@ Requires PHP ≥ 8.5: `#[\NoDiscard]` and the `(void)` cast are 8.5 features.
 ## Example
 
 ```php
-use NandorDudas\Result\Result;
-use function NandorDudas\Result\{err, ok, try_catch};
+use Plumber\Result\Result;
+use function Plumber\Result\{err, ok, try_catch};
 
 enum ConfigError
 {
@@ -78,7 +78,7 @@ echo parse_config($text)
 ### Generators
 
 ```php
-use function NandorDudas\Result\{gen, ok};
+use function Plumber\Result\{gen, ok};
 
 /** @return Result<string, AccountNotFound|InsufficientFunds> */
 function transfer(Bank $bank, string $from, string $to, int $amount): Result
@@ -116,28 +116,28 @@ Both examples run in CI: [`examples/`](./examples) (`php examples/transfer.php`)
 | Serialize | `toArray()`, `json_encode($result)`: `{"ok":true,"value":…}` / `{"ok":false,"error":…}` |
 | Throws | `Exception\UnwrapError`, `Exception\GeneratorError` (`\Error`: defects), `Exception\InvalidArgumentException`; all implement `Exception\ResultException` |
 
-Everything lives in the `NandorDudas\Result` namespace. The helpers are namespaced functions (`use function NandorDudas\Result\ok;`). Full reference: [`docs/reference/api.md`](https://nandordudas.github.io/result-php/reference/api).
+Everything lives in the `Plumber\Result` namespace. The helpers are namespaced functions (`use function Plumber\Result\ok;`). Full reference: [`docs/reference/api.md`](https://plumberphp.github.io/result-php/reference/api).
 
 ## Agent skill
 
 The package ships an agent skill (`skills/result-php`) that teaches coding agents (Claude Code, Cursor, Codex, OpenCode, GitHub Copilot) to apply the library: expected failures vs. defects, enum and class errors, `gen()` with cleanup, boundaries, migration from `try` / `catch`, and a review checklist.
 
 ```sh
-npx skills add nandordudas/result-php
+npx skills add plumberphp/result-php
 ```
 
-More: [AI agent skill](https://nandordudas.github.io/result-php/guide/agent-skill).
+More: [AI agent skill](https://plumberphp.github.io/result-php/guide/agent-skill).
 
 ## Documentation
 
-- [Getting started](https://nandordudas.github.io/result-php/guide/getting-started)
-- [Why Result](https://nandordudas.github.io/result-php/guide/why): expected failures vs. defects
-- [Errors: enums and classes](https://nandordudas.github.io/result-php/guide/errors)
-- [Generators](https://nandordudas.github.io/result-php/guide/generators)
-- [Interop: exceptions, JSON, collections](https://nandordudas.github.io/result-php/guide/interop)
-- [Static analysis: PHPStan and Mago](https://nandordudas.github.io/result-php/guide/static-analysis)
-- [Coming from result-ts](https://nandordudas.github.io/result-php/guide/from-result-ts)
-- [API reference](https://nandordudas.github.io/result-php/reference/api)
+- [Getting started](https://plumberphp.github.io/result-php/guide/getting-started)
+- [Why Result](https://plumberphp.github.io/result-php/guide/why): expected failures vs. defects
+- [Errors: enums and classes](https://plumberphp.github.io/result-php/guide/errors)
+- [Generators](https://plumberphp.github.io/result-php/guide/generators)
+- [Interop: exceptions, JSON, collections](https://plumberphp.github.io/result-php/guide/interop)
+- [Static analysis: PHPStan and Mago](https://plumberphp.github.io/result-php/guide/static-analysis)
+- [Coming from result-ts](https://plumberphp.github.io/result-php/guide/from-result-ts)
+- [API reference](https://plumberphp.github.io/result-php/reference/api)
 
 ## Development
 

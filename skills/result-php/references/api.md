@@ -1,6 +1,6 @@
 # API
 
-Namespace `NandorDudas\Result`. Functions: `use function NandorDudas\Result\{ok, err, …};`. PHP ≥ 8.5, no runtime dependencies.
+Namespace `Plumber\Result`. Functions: `use function Plumber\Result\{ok, err, …};`. PHP ≥ 8.5, no runtime dependencies.
 
 ## Types
 
@@ -65,7 +65,7 @@ Immutable. A method that passes a result through returns the same instance (`$th
 
 `map`, `mapErr`, `andThen`, `ensure`, `orElse`, `catch` are `#[\NoDiscard]`: cast to `(void)` to discard on purpose.
 
-## Exceptions (`NandorDudas\Result\Exception`)
+## Exceptions (`Plumber\Result\Exception`)
 
 All implement the marker interface `ResultException`.
 

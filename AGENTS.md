@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`nandordudas/result-php` is a typed `Result<T, E>` library for PHP 8.5, the counterpart of [result-ts](https://github.com/nandordudas/result-ts). The library is `src/`: `Result.php` (the interface), `Ok.php`, `Err.php`, `functions.php`, and `Exception/` (everything the library throws, behind the `ResultException` marker interface). Everything else is tests, examples, benchmarks (`bench/`), tooling or docs. The public API is listed in `docs/reference/api.md` and the design rules are in `docs/guide/`.
+`plumberphp/result-php` is a typed `Result<T, E>` library for PHP 8.5, the counterpart of [result-ts](https://github.com/nandordudas/result-ts). The library is `src/`: `Result.php` (the interface), `Ok.php`, `Err.php`, `functions.php`, and `Exception/` (everything the library throws, behind the `ResultException` marker interface). Everything else is tests, examples, benchmarks (`bench/`), tooling or docs. The public API is listed in `docs/reference/api.md` and the design rules are in `docs/guide/`.
 
 ## Done means
 
@@ -46,11 +46,11 @@ Run `composer fmt` before checking.
 - A separate Node project: `docs/package.json` and `docs/pnpm-lock.yaml` (`cd docs && pnpm install && pnpm dev`). Nothing Node-related lives at the repository root, and `docs/` is `export-ignore`d from the Composer archive.
 - Code on the site is imported from `examples/*.php` with `<<< @/../examples/file.php#region` (`// #region name` … `// #endregion name` markers). `tests/ExamplesTest.php` runs every example and compares its output, so the docs can't drift. After editing an example, check its regions and the README, which quotes the examples literally.
 - In frontmatter (home page hero and features), write generics as `&lt;T, E&gt;`, or VitePress drops them as HTML.
-- Examples each have their own sub-namespace (`NandorDudas\Result\Examples\Http`, …): the analyzers see all of `examples/` at once, so class names would collide. A new example needs an entry in `tests/ExamplesTest.php` and, when it's a recipe, a page in `docs/recipes/` and the sidebar.
+- Examples each have their own sub-namespace (`Plumber\Result\Examples\Http`, …): the analyzers see all of `examples/` at once, so class names would collide. A new example needs an entry in `tests/ExamplesTest.php` and, when it's a recipe, a page in `docs/recipes/` and the sidebar.
 - In examples and docs, narrow with `$r->isErr()` / `$r->isOk()`, not `instanceof`: PHPStan narrows `instanceof Ok` to `Ok<mixed>`, and Mago types an `Err`'s error as `T`. Use `gen()` only where it pays off (several dependent steps, cleanup on every exit); early returns and `andThen` read better in PHP for the rest.
 - Diagrams are made with archify: the JSON sources are in `docs/diagrams/`, the HTML is in `docs/public/diagrams/` (embedded with `<ArchifyDiagram name="…">`), and `docs/result-flow-{light,dark}.svg` is the README export. Source references are pinned to `meta.repository.revision`; after moving code they point to, update the lines and the revision, and run `finalize` again.
 - The home page's magic-move steps are `docs/.vitepress/theme/magic-move/*.php` (first line: `// caption`). They're tokenized at build time by `magic-move.data.ts` and aren't executed, so keep them consistent with `examples/parse-config.php`.
-- `.github/workflows/docs.yml` builds on pushes to `main` that touch `docs/`, `examples/` or `slides/` and deploys to https://nandordudas.github.io/result-php/. `pnpm build` fails on dead links.
+- `.github/workflows/docs.yml` builds on pushes to `main` that touch `docs/`, `examples/` or `slides/` and deploys to https://plumberphp.github.io/result-php/. `pnpm build` fails on dead links.
 
 ## Agent skill (`skills/result-php`)
 
@@ -58,7 +58,7 @@ Run `composer fmt` before checking.
 
 ## Slides (`slides/`, Slidev)
 
-- Another separate Node project (`cd slides && pnpm install && pnpm dev`). `pnpm build` writes into `docs/.vitepress/dist/slides/`, so it runs after the docs build, and the deck is published at https://nandordudas.github.io/result-php/slides/.
+- Another separate Node project (`cd slides && pnpm install && pnpm dev`). `pnpm build` writes into `docs/.vitepress/dist/slides/`, so it runs after the docs build, and the deck is published at https://plumberphp.github.io/result-php/slides/.
 - Hash routing (`routerMode: hash`) because GitHub Pages has no SPA fallback. Fonts are self-hosted (`fonts.provider: none`, imported in `styles/index.ts`).
 - Code steps use Slidev's ```` ```md magic-move ```` blocks. Diagram slides embed the deployed archify HTML by absolute URL, so they're empty until the docs are deployed.
 - Keep the numbers on the performance slide in sync with `docs/reference/performance.md`.

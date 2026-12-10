@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Exception;
+namespace Plumber\Result\Exception;
 
 use Throwable;
 

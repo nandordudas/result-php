@@ -1,5 +1,5 @@
 {
-    "name": "nandordudas/result-php",
+    "name": "plumberphp/result-php",
     "description": "Typed Result<T, E> for PHP 8.5: generator do-notation, #[\\NoDiscard], enum and class tagged errors, generics for PHPStan and Mago",
     "license": "MIT",
     "type": "library",
@@ -22,11 +22,11 @@
             "homepage": "https://github.com/nandordudas"
         }
     ],
-    "homepage": "https://github.com/nandordudas/result-php",
+    "homepage": "https://github.com/plumberphp/result-php",
     "support": {
-        "issues": "https://github.com/nandordudas/result-php/issues",
-        "source": "https://github.com/nandordudas/result-php",
-        "docs": "https://nandordudas.github.io/result-php/"
+        "issues": "https://github.com/plumberphp/result-php/issues",
+        "source": "https://github.com/plumberphp/result-php",
+        "docs": "https://plumberphp.github.io/result-php/"
     },
     "require": {
         "php": "^8.5"
@@ -43,7 +43,7 @@
     "prefer-stable": true,
     "autoload": {
         "psr-4": {
-            "NandorDudas\\Result\\": "src/"
+            "Plumber\\Result\\": "src/"
         },
         "files": [
             "src/functions.php"
@@ -51,8 +51,8 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "NandorDudas\\Result\\Tests\\": "tests/",
-            "NandorDudas\\Result\\Benchmarks\\": "bench/"
+            "Plumber\\Result\\Tests\\": "tests/",
+            "Plumber\\Result\\Benchmarks\\": "bench/"
         }
     },
     "config": {

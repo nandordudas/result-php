@@ -35,6 +35,6 @@ user 4
 
 ## Source
 
-[`examples/http-client.php`](https://github.com/nandordudas/result-php/blob/main/examples/http-client.php), run in CI by `tests/ExamplesTest.php`:
+[`examples/http-client.php`](https://github.com/plumberphp/result-php/blob/main/examples/http-client.php), run in CI by `tests/ExamplesTest.php`:
 
 <<< @/../examples/http-client.php

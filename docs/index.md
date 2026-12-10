@@ -17,7 +17,7 @@ hero:
       link: /reference/api
     - theme: alt
       text: GitHub
-      link: https://github.com/nandordudas/result-php
+      link: https://github.com/plumberphp/result-php
 
 features:
   - title: Sealed interface, two readonly classes

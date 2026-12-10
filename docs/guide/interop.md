@@ -3,7 +3,7 @@
 ## Throwing code: `try_catch`
 
 ```php
-use function NandorDudas\Result\try_catch;
+use function Plumber\Result\try_catch;
 
 $data = try_catch(static fn(): mixed => json_decode($text, flags: JSON_THROW_ON_ERROR));
 // Result<mixed, Exception>
@@ -33,7 +33,7 @@ echo $result->value;
 ## Collections: `all`
 
 ```php
-use function NandorDudas\Result\all;
+use function Plumber\Result\all;
 
 all([ok(1), ok(2)]);                 // Ok([1, 2])
 all(['a' => ok(1), 'b' => ok(2)]);   // Ok(['a' => 1, 'b' => 2]): keys are kept
@@ -45,7 +45,7 @@ all([ok(1), err('x'), err('y')]);    // Err('x'): the first Err; reading stops t
 When every failure matters (a form reporting all its invalid fields), `partition()` reads every result and splits them, keys kept on both sides:
 
 ```php
-use function NandorDudas\Result\partition;
+use function Plumber\Result\partition;
 
 [$values, $errors] = partition(['a' => ok(1), 'b' => err('x'), 'c' => err('y')]);
 // $values: ['a' => 1], $errors: ['b' => 'x', 'c' => 'y']
@@ -64,7 +64,7 @@ json_encode(err('InvalidJson'));     // {"ok":false,"error":"InvalidJson"}
 To rebuild one:
 
 ```php
-use function NandorDudas\Result\{from_array, is_result_array};
+use function Plumber\Result\{from_array, is_result_array};
 
 $data = json_decode($payload, associative: true, flags: JSON_THROW_ON_ERROR);
 if (is_result_array($data)) {        // shape check: ['ok' => true, 'value' => …] | ['ok' => false, 'error' => …]
@@ -72,6 +72,6 @@ if (is_result_array($data)) {        // shape check: ['ok' => true, 'value' => �
 }
 ```
 
-`from_array` validates the shape and throws `NandorDudas\Result\Exception\InvalidArgumentException` if it's wrong. That's an `\Exception`, so `try_catch(fn () => from_array($data))` turns it into an `Err`. It doesn't check the payload's types. If the data is untrusted, validate it (for example with `andThen`).
+`from_array` validates the shape and throws `Plumber\Result\Exception\InvalidArgumentException` if it's wrong. That's an `\Exception`, so `try_catch(fn () => from_array($data))` turns it into an `Err`. It doesn't check the payload's types. If the data is untrusted, validate it (for example with `andThen`).
 
 Enum errors serialize as their value only when they are backed enums. Pure enums can't be JSON-encoded, so map the error first: `->mapErr(fn (ConfigError $e) => $e->name)`.

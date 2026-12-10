@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Tests;
+namespace Plumber\Result\Tests;
 
-use NandorDudas\Result\Result;
+use Plumber\Result\Result;
 
 /**
  * Hides the concrete variant from the analyzers, as a function declared to return `Result` would.

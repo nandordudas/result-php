@@ -6,12 +6,12 @@ declare(strict_types=1);
 // that into an Err carrying the warning, and the operations on top return error classes.
 // Run: php examples/files.php
 
-namespace NandorDudas\Result\Examples\Files;
+namespace Plumber\Result\Examples\Files;
 
-use NandorDudas\Result\Result;
+use Plumber\Result\Result;
 
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\ok;
+use function Plumber\Result\err;
+use function Plumber\Result\ok;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 

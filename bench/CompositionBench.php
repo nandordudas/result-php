@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Benchmarks;
+namespace Plumber\Result\Benchmarks;
 
 use Generator;
-use NandorDudas\Result\Err;
-use NandorDudas\Result\Ok;
-use NandorDudas\Result\Result;
+use Plumber\Result\Err;
+use Plumber\Result\Ok;
+use Plumber\Result\Result;
 
-use function NandorDudas\Result\gen;
-use function NandorDudas\Result\ok;
+use function Plumber\Result\gen;
+use function Plumber\Result\ok;
 
 /**
  * Three ways to combine two steps that can fail.

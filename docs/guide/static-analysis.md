@@ -47,4 +47,4 @@ find-unused-expressions = true        # discarded Result
 
 ## Type tests
 
-[`tests/Types/ResultTypes.php`](https://github.com/nandordudas/result-php/blob/main/tests/Types/ResultTypes.php) holds compile-time tests: `assertType()` calls that PHPStan checks on every `composer analyze`. It's the counterpart of result-ts's `result.type-test.ts`. When you change a signature, update those expectations as well.
+[`tests/Types/ResultTypes.php`](https://github.com/plumberphp/result-php/blob/main/tests/Types/ResultTypes.php) holds compile-time tests: `assertType()` calls that PHPStan checks on every `composer analyze`. It's the counterpart of result-ts's `result.type-test.ts`. When you change a signature, update those expectations as well.

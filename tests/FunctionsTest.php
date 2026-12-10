@@ -2,38 +2,38 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Tests;
+namespace Plumber\Result\Tests;
 
 use ArrayIterator;
 use Generator;
-use NandorDudas\Result\Err;
-use NandorDudas\Result\Exception\InvalidArgumentException;
-use NandorDudas\Result\Exception\ResultException;
-use NandorDudas\Result\Exception\UnwrapError;
-use NandorDudas\Result\Ok;
-use NandorDudas\Result\Result;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Plumber\Result\Err;
+use Plumber\Result\Exception\InvalidArgumentException;
+use Plumber\Result\Exception\ResultException;
+use Plumber\Result\Exception\UnwrapError;
+use Plumber\Result\Ok;
+use Plumber\Result\Result;
 
-use function NandorDudas\Result\all;
-use function NandorDudas\Result\assert_err;
-use function NandorDudas\Result\assert_ok;
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\from_array;
-use function NandorDudas\Result\is_result_array;
-use function NandorDudas\Result\ok;
-use function NandorDudas\Result\partition;
-use function NandorDudas\Result\try_catch;
+use function Plumber\Result\all;
+use function Plumber\Result\assert_err;
+use function Plumber\Result\assert_ok;
+use function Plumber\Result\err;
+use function Plumber\Result\from_array;
+use function Plumber\Result\is_result_array;
+use function Plumber\Result\ok;
+use function Plumber\Result\partition;
+use function Plumber\Result\try_catch;
 
-#[CoversFunction('NandorDudas\Result\ok')]
-#[CoversFunction('NandorDudas\Result\err')]
-#[CoversFunction('NandorDudas\Result\all')]
-#[CoversFunction('NandorDudas\Result\partition')]
-#[CoversFunction('NandorDudas\Result\assert_ok')]
-#[CoversFunction('NandorDudas\Result\assert_err')]
-#[CoversFunction('NandorDudas\Result\is_result_array')]
-#[CoversFunction('NandorDudas\Result\from_array')]
+#[CoversFunction('Plumber\Result\ok')]
+#[CoversFunction('Plumber\Result\err')]
+#[CoversFunction('Plumber\Result\all')]
+#[CoversFunction('Plumber\Result\partition')]
+#[CoversFunction('Plumber\Result\assert_ok')]
+#[CoversFunction('Plumber\Result\assert_err')]
+#[CoversFunction('Plumber\Result\is_result_array')]
+#[CoversFunction('Plumber\Result\from_array')]
 final class FunctionsTest extends TestCase
 {
     public function testConstructors(): void

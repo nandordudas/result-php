@@ -1,7 +1,7 @@
 name: Docs
 
 # Builds the VitePress site in docs/ and the Slidev deck in slides/, and deploys both to GitHub Pages:
-# https://nandordudas.github.io/result-php/ and https://nandordudas.github.io/result-php/slides/
+# https://plumberphp.github.io/result-php/ and https://plumberphp.github.io/result-php/slides/
 on:
   push:
     branches: [main]

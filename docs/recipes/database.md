@@ -50,6 +50,6 @@ The duplicate registration rolled back, so the audit table still has two rows. T
 
 ## Source
 
-[`examples/database.php`](https://github.com/nandordudas/result-php/blob/main/examples/database.php), run in CI against an in-memory SQLite database. It includes the configuration and the cache decorator:
+[`examples/database.php`](https://github.com/plumberphp/result-php/blob/main/examples/database.php), run in CI against an in-memory SQLite database. It includes the configuration and the cache decorator:
 
 <<< @/../examples/database.php

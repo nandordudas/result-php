@@ -9,19 +9,19 @@ declare(strict_types=1);
 // A cache decorator memoizes reads and invalidates them through a generation counter.
 // Run: php examples/database.php
 
-namespace NandorDudas\Result\Examples\Database;
+namespace Plumber\Result\Examples\Database;
 
 use Closure;
 use Generator;
 use IteratorAggregate;
 use LogicException;
-use NandorDudas\Result\Result;
 use PDO;
 use PDOException;
 use PDOStatement;
+use Plumber\Result\Result;
 
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\ok;
+use function Plumber\Result\err;
+use function Plumber\Result\ok;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 

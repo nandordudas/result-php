@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result;
+namespace Plumber\Result;
 
 use Generator;
-use NandorDudas\Result\Exception\GeneratorError;
-use NandorDudas\Result\Exception\UnwrapError;
 use NoDiscard;
 use Override;
+use Plumber\Result\Exception\GeneratorError;
+use Plumber\Result\Exception\UnwrapError;
 use UnitEnum;
 
 /**

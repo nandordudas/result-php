@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Tests;
+namespace Plumber\Result\Tests;
 
-use NandorDudas\Result\Ok;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Plumber\Result\Ok;
 
-use function NandorDudas\Result\ok;
+use function Plumber\Result\ok;
 
 /**
  * A discarded Result is almost always a bug (an ignored failure). PHP 8.5's #[\NoDiscard]

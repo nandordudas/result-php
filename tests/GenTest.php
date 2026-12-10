@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace NandorDudas\Result\Tests;
+namespace Plumber\Result\Tests;
 
 use Generator;
 use JsonException;
-use NandorDudas\Result\Err;
-use NandorDudas\Result\Exception\GeneratorError;
-use NandorDudas\Result\Ok;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\TestCase;
+use Plumber\Result\Err;
+use Plumber\Result\Exception\GeneratorError;
+use Plumber\Result\Ok;
 
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\gen;
-use function NandorDudas\Result\ok;
+use function Plumber\Result\err;
+use function Plumber\Result\gen;
+use function Plumber\Result\ok;
 
-#[CoversFunction('NandorDudas\Result\gen')]
+#[CoversFunction('Plumber\Result\gen')]
 #[CoversClass(Ok::class)]
 #[CoversClass(Err::class)]
 final class GenTest extends TestCase

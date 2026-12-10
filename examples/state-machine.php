@@ -8,7 +8,7 @@ declare(strict_types=1);
 // still throws, like any defect or infrastructure failure.
 // Run: php examples/state-machine.php
 
-namespace NandorDudas\Result\Examples\StateMachine;
+namespace Plumber\Result\Examples\StateMachine;
 
 use BackedEnum;
 use Dudas\StateMachine\Blocker;
@@ -18,12 +18,12 @@ use Dudas\StateMachine\Machine;
 use Dudas\StateMachine\Store\CallbackStore;
 use Dudas\StateMachine\Transition;
 use Dudas\StateMachine\TransitionContext;
-use NandorDudas\Result\Result;
+use Plumber\Result\Result;
 
 use function Dudas\StateMachine\because;
 use function Dudas\StateMachine\payloadIs;
-use function NandorDudas\Result\err;
-use function NandorDudas\Result\ok;
+use function Plumber\Result\err;
+use function Plumber\Result\ok;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
