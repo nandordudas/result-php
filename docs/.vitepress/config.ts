@@ -6,13 +6,13 @@ const packagist = 'https://packagist.org/packages/plumberphp/result-php'
 export default defineConfig({
   title: 'result-php',
   description: 'Typed Result<T, E> for PHP 8.5: generator do-notation, #[\\NoDiscard], enum and class errors, generics for PHPStan and Mago.',
-  base: '/result-php/', // GitHub Pages project site: https://plumberphp.github.io/result-php/
+  base: '/', // GitHub Pages custom domain: https://result-php.plumberphp.dev/
   lang: 'en-US',
   cleanUrls: true,
   lastUpdated: true,
   srcExclude: ['README.md'],
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/result-php/logo.svg' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
     ['meta', { name: 'theme-color', content: '#7c3aed' }],
     ['meta', { property: 'og:title', content: 'result-php' }],
     ['meta', { property: 'og:description', content: 'Typed Result<T, E> for PHP 8.5' }],
@@ -26,7 +26,7 @@ export default defineConfig({
       { text: 'Guide', link: '/guide/getting-started', activeMatch: '/guide/' },
       { text: 'Recipes', link: '/recipes/forms', activeMatch: '/recipes/' },
       { text: 'API', link: '/reference/api', activeMatch: '/reference/' },
-      { text: 'Slides', link: 'https://plumberphp.github.io/result-php/slides/' },
+      { text: 'Slides', link: 'https://result-php.plumberphp.dev/slides/' },
       { text: 'Packagist', link: packagist },
       { text: 'result-ts', link: 'https://nandordudas.github.io/result-ts/' },
     ],

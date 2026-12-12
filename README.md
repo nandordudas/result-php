@@ -4,9 +4,9 @@
 [![Packagist](https://img.shields.io/packagist/v/plumberphp/result-php?color=10b981)](https://packagist.org/packages/plumberphp/result-php)
 [![PHP](https://img.shields.io/packagist/dependency-v/plumberphp/result-php/php)](./composer.json)
 [![license](https://img.shields.io/github/license/plumberphp/result-php)](./LICENSE)
-[![docs](https://img.shields.io/badge/docs-plumberphp.github.io%2Fresult--php-7c3aed)](https://plumberphp.github.io/result-php/)
+[![docs](https://img.shields.io/badge/docs-result--php.plumberphp.dev-7c3aed)](https://result-php.plumberphp.dev/)
 
-**[Documentation →](https://plumberphp.github.io/result-php/)** guide and API reference.
+**[Documentation →](https://result-php.plumberphp.dev/)** guide and API reference.
 
 Typed `Result<T, E>` for PHP 8.5. The PHP counterpart of [result-ts](https://github.com/nandordudas/result-ts).
 
@@ -116,7 +116,7 @@ Both examples run in CI: [`examples/`](./examples) (`php examples/transfer.php`)
 | Serialize | `toArray()`, `json_encode($result)`: `{"ok":true,"value":…}` / `{"ok":false,"error":…}` |
 | Throws | `Exception\UnwrapError`, `Exception\GeneratorError` (`\Error`: defects), `Exception\InvalidArgumentException`; all implement `Exception\ResultException` |
 
-Everything lives in the `Plumber\Result` namespace. The helpers are namespaced functions (`use function Plumber\Result\ok;`). Full reference: [`docs/reference/api.md`](https://plumberphp.github.io/result-php/reference/api).
+Everything lives in the `Plumber\Result` namespace. The helpers are namespaced functions (`use function Plumber\Result\ok;`). Full reference: [`docs/reference/api.md`](https://result-php.plumberphp.dev/reference/api).
 
 ## Agent skill
 
@@ -126,18 +126,18 @@ The package ships an agent skill (`skills/result-php`) that teaches coding agent
 npx skills add plumberphp/result-php
 ```
 
-More: [AI agent skill](https://plumberphp.github.io/result-php/guide/agent-skill).
+More: [AI agent skill](https://result-php.plumberphp.dev/guide/agent-skill).
 
 ## Documentation
 
-- [Getting started](https://plumberphp.github.io/result-php/guide/getting-started)
-- [Why Result](https://plumberphp.github.io/result-php/guide/why): expected failures vs. defects
-- [Errors: enums and classes](https://plumberphp.github.io/result-php/guide/errors)
-- [Generators](https://plumberphp.github.io/result-php/guide/generators)
-- [Interop: exceptions, JSON, collections](https://plumberphp.github.io/result-php/guide/interop)
-- [Static analysis: PHPStan and Mago](https://plumberphp.github.io/result-php/guide/static-analysis)
-- [Coming from result-ts](https://plumberphp.github.io/result-php/guide/from-result-ts)
-- [API reference](https://plumberphp.github.io/result-php/reference/api)
+- [Getting started](https://result-php.plumberphp.dev/guide/getting-started)
+- [Why Result](https://result-php.plumberphp.dev/guide/why): expected failures vs. defects
+- [Errors: enums and classes](https://result-php.plumberphp.dev/guide/errors)
+- [Generators](https://result-php.plumberphp.dev/guide/generators)
+- [Interop: exceptions, JSON, collections](https://result-php.plumberphp.dev/guide/interop)
+- [Static analysis: PHPStan and Mago](https://result-php.plumberphp.dev/guide/static-analysis)
+- [Coming from result-ts](https://result-php.plumberphp.dev/guide/from-result-ts)
+- [API reference](https://result-php.plumberphp.dev/reference/api)
 
 ## Development
 

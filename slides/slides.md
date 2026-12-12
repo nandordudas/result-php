@@ -4,7 +4,7 @@ title: result-php
 titleTemplate: '%s: typed Result<T, E> for PHP 8.5'
 info: |
   Expected failures as values, checked by PHPStan and Mago. Defects keep throwing.
-  Docs: https://plumberphp.github.io/result-php/
+  Docs: https://result-php.plumberphp.dev/
 author: Nandor Dudas
 favicon: /logo.svg
 colorSchema: dark
@@ -288,7 +288,7 @@ layoutClass: gap-8
 
 ::right::
 
-<iframe class="diagram" src="https://plumberphp.github.io/result-php/diagrams/gen.html?embed=1&theme=dark" title="gen(): how one call runs" loading="lazy"></iframe>
+<iframe class="diagram" src="https://result-php.plumberphp.dev/diagrams/gen.html?embed=1&theme=dark" title="gen(): how one call runs" loading="lazy"></iframe>
 
 ---
 
@@ -314,7 +314,7 @@ On the happy path a Result adds ~0.3–0.4 µs per request. Avoid exceptions at 
 
 # The whole picture
 
-<iframe class="diagram" style="height: 440px" src="https://plumberphp.github.io/result-php/diagrams/result-flow.html?embed=1&theme=dark" title="How a value becomes a handled Result" loading="lazy"></iframe>
+<iframe class="diagram" style="height: 440px" src="https://result-php.plumberphp.dev/diagrams/result-flow.html?embed=1&theme=dark" title="How a value becomes a handled Result" loading="lazy"></iframe>
 
 ---
 
@@ -335,13 +335,13 @@ On the happy path a Result adds ~0.3–0.4 µs per request. Avoid exceptions at 
 
 Runnable examples, checked in CI:
 
-- [Form validation & controllers](https://plumberphp.github.io/result-php/recipes/forms): every invalid field at once, one `match` to status codes
-- [HTTP client](https://plumberphp.github.io/result-php/recipes/http): typed failures and a retry policy over error classes
-- [File management](https://plumberphp.github.io/result-php/recipes/files): `false` + warning → `Err`, atomic writes
-- [Database transaction](https://plumberphp.github.io/result-php/recipes/transaction): Ok commits, Err rolls back
-- [Database layer](https://plumberphp.github.io/result-php/recipes/database): missing rows and constraint violations as Errs, typed rows, a cache
-- [State machine](https://plumberphp.github.io/result-php/recipes/state-machine): a refused event is an Err with the reasons to show
-- [Queues and worker processes](https://plumberphp.github.io/result-php/recipes/queue): Results as JSON across a process boundary
+- [Form validation & controllers](https://result-php.plumberphp.dev/recipes/forms): every invalid field at once, one `match` to status codes
+- [HTTP client](https://result-php.plumberphp.dev/recipes/http): typed failures and a retry policy over error classes
+- [File management](https://result-php.plumberphp.dev/recipes/files): `false` + warning → `Err`, atomic writes
+- [Database transaction](https://result-php.plumberphp.dev/recipes/transaction): Ok commits, Err rolls back
+- [Database layer](https://result-php.plumberphp.dev/recipes/database): missing rows and constraint violations as Errs, typed rows, a cache
+- [State machine](https://result-php.plumberphp.dev/recipes/state-machine): a refused event is an Err with the reasons to show
+- [Queues and worker processes](https://result-php.plumberphp.dev/recipes/queue): Results as JSON across a process boundary
 
 ---
 layout: center
@@ -350,4 +350,4 @@ class: text-center
 
 # <span class="gradient-title">composer require plumberphp/result-php</span>
 
-[Documentation](https://plumberphp.github.io/result-php/) · [GitHub](https://github.com/plumberphp/result-php) · [result-ts](https://nandordudas.github.io/result-ts/)
+[Documentation](https://result-php.plumberphp.dev/) · [GitHub](https://github.com/plumberphp/result-php) · [result-ts](https://nandordudas.github.io/result-ts/)

@@ -26,7 +26,7 @@
     "support": {
         "issues": "https://github.com/plumberphp/result-php/issues",
         "source": "https://github.com/plumberphp/result-php",
-        "docs": "https://plumberphp.github.io/result-php/"
+        "docs": "https://result-php.plumberphp.dev/"
     },
     "require": {
         "php": "^8.5"

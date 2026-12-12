@@ -50,7 +50,7 @@ Run `composer fmt` before checking.
 - In examples and docs, narrow with `$r->isErr()` / `$r->isOk()`, not `instanceof`: PHPStan narrows `instanceof Ok` to `Ok<mixed>`, and Mago types an `Err`'s error as `T`. Use `gen()` only where it pays off (several dependent steps, cleanup on every exit); early returns and `andThen` read better in PHP for the rest.
 - Diagrams are made with archify: the JSON sources are in `docs/diagrams/`, the HTML is in `docs/public/diagrams/` (embedded with `<ArchifyDiagram name="…">`), and `docs/result-flow-{light,dark}.svg` is the README export. Source references are pinned to `meta.repository.revision`; after moving code they point to, update the lines and the revision, and run `finalize` again.
 - The home page's magic-move steps are `docs/.vitepress/theme/magic-move/*.php` (first line: `// caption`). They're tokenized at build time by `magic-move.data.ts` and aren't executed, so keep them consistent with `examples/parse-config.php`.
-- `.github/workflows/docs.yml` builds on pushes to `main` that touch `docs/`, `examples/` or `slides/` and deploys to https://plumberphp.github.io/result-php/. `pnpm build` fails on dead links.
+- `.github/workflows/docs.yml` builds on pushes to `main` that touch `docs/`, `examples/` or `slides/` and deploys to https://result-php.plumberphp.dev/. `pnpm build` fails on dead links.
 
 ## Agent skill (`skills/result-php`)
 
@@ -58,7 +58,7 @@ Run `composer fmt` before checking.
 
 ## Slides (`slides/`, Slidev)
 
-- Another separate Node project (`cd slides && pnpm install && pnpm dev`). `pnpm build` writes into `docs/.vitepress/dist/slides/`, so it runs after the docs build, and the deck is published at https://plumberphp.github.io/result-php/slides/.
+- Another separate Node project (`cd slides && pnpm install && pnpm dev`). `pnpm build` writes into `docs/.vitepress/dist/slides/`, so it runs after the docs build, and the deck is published at https://result-php.plumberphp.dev/slides/.
 - Hash routing (`routerMode: hash`) because GitHub Pages has no SPA fallback. Fonts are self-hosted (`fonts.provider: none`, imported in `styles/index.ts`).
 - Code steps use Slidev's ```` ```md magic-move ```` blocks. Diagram slides embed the deployed archify HTML by absolute URL, so they're empty until the docs are deployed.
 - Keep the numbers on the performance slide in sync with `docs/reference/performance.md`.
